@@ -19,11 +19,11 @@ export function TrackList({
   onDropFiles,
   isDropDisabled,
 }: TrackListProps) {
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+  const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
     accept: { 'audio/mpeg': ['.mp3'] },
     disabled: isDropDisabled,
     noKeyboard: false,
-    noClick: true, // clicks handled by empty pads
+    noClick: true,
     onDrop: (acceptedFiles, fileRejections) => {
       onDropFiles([...acceptedFiles, ...fileRejections.map((r) => r.file)]);
     },
@@ -32,22 +32,25 @@ export function TrackList({
   const emptySlots = Math.max(0, PAD_COUNT - tracks.length);
 
   return (
-    <section {...getRootProps()} className="outline-none">
+    <section {...getRootProps()} className="outline-none flex flex-col gap-3 h-full">
       <input {...getInputProps()} />
 
       {/* Bank label */}
-      <div className="mb-3 flex items-center justify-between">
+      <div className="flex items-center justify-between">
         <p className="faceplate-label" style={{ color: isDragActive ? '#7ab8d4' : undefined }}>
-          {isDragActive ? '>> Drop to load <<' : `Bank A · ${tracks.length} / ${PAD_COUNT} loaded`}
+          {isDragActive ? '>> Drop to load <<' : `Bank A · ${tracks.length} / ${PAD_COUNT}`}
         </p>
         <p className="faceplate-label">Tap pad to edit</p>
       </div>
 
       <div
-        className="grid grid-cols-4 gap-3"
-        style={isDragActive ? { outline: '2px dashed #7ab8d4', outlineOffset: '6px', borderRadius: '8px' } : undefined}
+        className="grid grid-cols-4 gap-2 flex-1"
+        style={
+          isDragActive
+            ? { outline: '2px dashed #7ab8d4', outlineOffset: '6px', borderRadius: '8px' }
+            : undefined
+        }
       >
-        {/* Loaded track pads */}
         {tracks.map((track, index) => (
           <TrackCard
             key={track.id}
@@ -58,22 +61,40 @@ export function TrackList({
           />
         ))}
 
-        {/* Empty / unloaded pads */}
         {Array.from({ length: emptySlots }).map((_, i) => (
-          <EmptyPad key={`empty-${i}`} number={tracks.length + i + 1} />
+          <EmptyPad
+            key={`empty-${i}`}
+            number={tracks.length + i + 1}
+            onOpen={open}
+            disabled={isDropDisabled}
+          />
         ))}
       </div>
     </section>
   );
 }
 
-function EmptyPad({ number }: { number: number }) {
+function EmptyPad({
+  number,
+  onOpen,
+  disabled,
+}: {
+  number: number;
+  onOpen: () => void;
+  disabled: boolean;
+}) {
   return (
-    <div className="mpc-pad mpc-pad-empty">
+    <button
+      type="button"
+      className="mpc-pad mpc-pad-empty"
+      onClick={onOpen}
+      disabled={disabled}
+      aria-label={`Load tracks into pad ${number}`}
+    >
       <span className="pad-number">{String(number).padStart(2, '0')}</span>
       <div
         style={{
-          width: '40%',
+          width: '36%',
           aspectRatio: '1',
           borderRadius: '50%',
           background: '#141416',
@@ -83,14 +104,14 @@ function EmptyPad({ number }: { number: number }) {
       <span
         style={{
           fontFamily: 'var(--font-mono)',
-          fontSize: '0.52rem',
-          letterSpacing: '0.14em',
+          fontSize: '0.46rem',
+          letterSpacing: '0.12em',
           textTransform: 'uppercase',
           color: '#2a2a2e',
         }}
       >
         — empty —
       </span>
-    </div>
+    </button>
   );
 }
