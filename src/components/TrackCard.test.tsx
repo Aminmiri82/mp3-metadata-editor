@@ -13,22 +13,34 @@ function makeTrack() {
 }
 
 describe('TrackCard', () => {
-  it('expands to show the editor fields', async () => {
+  it('calls onSelect when the pad is clicked', async () => {
     const user = userEvent.setup();
+    const onSelect = vi.fn();
     render(
       <TrackCard
         track={makeTrack()}
-        onTextChange={vi.fn()}
-        onClearField={vi.fn()}
-        onCoverChange={vi.fn()}
-        onResetTrack={vi.fn()}
+        index={0}
+        isSelected={false}
+        onSelect={onSelect}
       />
     );
 
-    await user.click(screen.getByRole('button', { name: 'Expand' }));
+    await user.click(screen.getByRole('button'));
+    expect(onSelect).toHaveBeenCalledTimes(1);
+  });
 
-    expect(screen.getByLabelText('Title')).toBeInTheDocument();
-    expect(screen.getByLabelText('Artist')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Reset Track' })).toBeInTheDocument();
+  it('shows track title in the pad', () => {
+    const track = makeTrack();
+    track.effective.title = 'My Track';
+    render(
+      <TrackCard
+        track={track}
+        index={0}
+        isSelected={false}
+        onSelect={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText('My Track')).toBeInTheDocument();
   });
 });

@@ -4,6 +4,7 @@ import { BatchDefaultsPanel } from '../components/BatchDefaultsPanel';
 import { DropzonePanel } from '../components/DropzonePanel';
 import { ExportToolbar } from '../components/ExportToolbar';
 import { InlineNotice } from '../components/InlineNotice';
+import { TrackEditor } from '../components/TrackEditor';
 import { TrackList } from '../components/TrackList';
 import { fileToArtworkValue, revokeArtworkValue } from '../lib/artwork';
 import { mapWithConcurrency } from '../lib/concurrency';
@@ -33,6 +34,7 @@ export function AppShell() {
   const [isParsing, setIsParsing] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [notices, setNotices] = useState<Notice[]>([]);
+  const [selectedTrackId, setSelectedTrackId] = useState<string | null>(null);
   const [defaultCoverName, setDefaultCoverName] = useState('');
   const cleanupRef = useRef<{
     defaults: BatchDefaults;
@@ -271,6 +273,7 @@ export function AppShell() {
     setDefaultCoverName('');
     setTracks([]);
     setNotices([]);
+    setSelectedTrackId(null);
   }
 
   async function handleExport() {
@@ -322,6 +325,12 @@ export function AppShell() {
     }
   }
 
+  const selectedTrack = tracks.find((t) => t.id === selectedTrackId) ?? null;
+
+  function handleSelectTrack(trackId: string) {
+    setSelectedTrackId((current) => (current === trackId ? null : trackId));
+  }
+
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="space-y-5">
@@ -340,7 +349,9 @@ export function AppShell() {
           onClearCover={clearDefaultCover}
         />
 
-        <DropzonePanel disabled={isParsing || isExporting} onDropFiles={handleDropFiles} />
+        {tracks.length === 0 && (
+          <DropzonePanel disabled={isParsing || isExporting} onDropFiles={handleDropFiles} />
+        )}
 
         {isParsing ? (
           <InlineNotice
@@ -357,13 +368,28 @@ export function AppShell() {
           ))}
         </div>
 
-        <TrackList
-          tracks={tracks}
-          onTextChange={handleTrackTextChange}
-          onClearField={handleClearTrackField}
-          onCoverChange={handleTrackCoverChange}
-          onResetTrack={handleResetTrack}
-        />
+        {selectedTrack ? (
+          <TrackEditor
+            trackTitle={selectedTrack.effective.title || selectedTrack.original.fileName}
+            effective={selectedTrack.effective}
+            overrides={selectedTrack.overrides}
+            onTextChange={(key, value) => handleTrackTextChange(selectedTrack.id, key, value)}
+            onClearField={(key) => handleClearTrackField(selectedTrack.id, key)}
+            onCoverChange={(file) => handleTrackCoverChange(selectedTrack.id, file)}
+            onResetTrack={() => handleResetTrack(selectedTrack.id)}
+            onClose={() => setSelectedTrackId(null)}
+          />
+        ) : null}
+
+        {tracks.length > 0 && (
+          <TrackList
+            tracks={tracks}
+            selectedTrackId={selectedTrackId}
+            onSelectTrack={handleSelectTrack}
+            onDropFiles={handleDropFiles}
+            isDropDisabled={isParsing || isExporting}
+          />
+        )}
       </div>
     </main>
   );

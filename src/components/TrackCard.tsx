@@ -1,110 +1,111 @@
-import { useState } from 'react';
-import type { EditableTagFields, TrackRecord } from '../lib/types';
-import { TrackEditor } from './TrackEditor';
+import type { TrackRecord } from '../lib/types';
 
 type TrackCardProps = {
   track: TrackRecord;
-  onTextChange: (trackId: string, key: Exclude<keyof EditableTagFields, 'coverArt'>, value: string) => void;
-  onClearField: (trackId: string, key: keyof EditableTagFields) => void;
-  onCoverChange: (trackId: string, file: File | null) => void;
-  onResetTrack: (trackId: string) => void;
+  index: number;
+  isSelected: boolean;
+  onSelect: () => void;
 };
 
-export function TrackCard({
-  track,
-  onTextChange,
-  onClearField,
-  onCoverChange,
-  onResetTrack
-}: TrackCardProps) {
-  const [expanded, setExpanded] = useState(false);
-
+export function TrackCard({ track, index, isSelected, onSelect }: TrackCardProps) {
   const hasWarning = track.status.parseWarning;
   const hasError = !!track.status.exportError;
-  const statusBarColor = hasError ? '#e8734a' : hasWarning ? '#c4a44a' : '#2e2e34';
+
+  const padClass = [
+    'mpc-pad',
+    isSelected ? 'mpc-pad-active' : '',
+    !isSelected && hasError ? 'mpc-pad-error' : '',
+    !isSelected && hasWarning && !hasError ? 'mpc-pad-warning' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  const title = track.effective.title || track.original.fileName.replace(/\.mp3$/i, '');
+  const artist = track.effective.artist || '';
+  const album = track.effective.album || '';
 
   return (
-    <article
-      className="rack-unit relative"
-      style={{
-        borderLeft: `3px solid ${statusBarColor}`,
-      }}
-    >
-      {/* Screw corner dots */}
-      <span className="screw-tl" />
-      <span className="screw-tr" />
+    <button type="button" className={padClass} onClick={onSelect}>
+      <span className="pad-number">{String(index + 1).padStart(2, '0')}</span>
 
-      <div className="flex flex-col gap-4 p-4 pl-5 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex items-center gap-4">
-          {track.effective.coverArt ? (
-            <img
-              src={track.effective.coverArt.previewUrl}
-              alt={`${track.effective.album || track.effective.title} cover`}
-              className="art-vinyl flex-shrink-0 object-cover"
-              style={{ width: '64px', height: '64px' }}
-            />
-          ) : (
-            <div
-              className="art-vinyl flex flex-shrink-0 items-center justify-center"
-              style={{ width: '64px', height: '64px', background: '#0e0e12' }}
-            >
-              <span className="faceplate-label" style={{ color: '#3a3830', fontSize: '0.5rem' }}>NO ART</span>
-            </div>
-          )}
+      {/* Status LED — top right */}
+      <span style={{ position: 'absolute', top: '7px', right: '8px' }}>
+        {hasError ? (
+          <span className="led led-red" />
+        ) : hasWarning ? (
+          <span className="led led-amber" />
+        ) : isSelected ? (
+          <span className="led led-green" />
+        ) : (
+          <span className="led led-dim" />
+        )}
+      </span>
 
-          <div className="min-w-0">
-            <p className="faceplate-label truncate" style={{ color: '#c4a44a' }}>
-              {track.original.fileName}
-            </p>
-            <h3 className="mt-1 truncate font-['DM_Sans'] text-base font-bold text-[#e8e4d8]">
-              {track.effective.title || 'Untitled track'}
-            </h3>
-            <p className="mt-0.5 font-['Space_Mono'] text-[0.7rem] text-[#5a5850]">
-              {track.effective.artist || 'Unknown artist'} · {track.effective.album || 'No album'}
-            </p>
-            <p className="mt-0.5 faceplate-label">
-              TRK {track.effective.trackNumber || '--'}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-col items-start gap-2 lg:items-end">
-          {hasWarning && (
-            <div className="flex items-center gap-1.5">
-              <span className="led led-amber" />
-              <span className="font-['Space_Mono'] text-[0.6rem] uppercase tracking-wider text-[#c4a44a]">
-                fallback values
-              </span>
-            </div>
-          )}
-          {hasError && (
-            <div className="flex items-center gap-1.5">
-              <span className="led led-red" />
-              <span className="font-['Space_Mono'] text-[0.6rem] uppercase tracking-wider text-[#e8734a]">
-                {track.status.exportError}
-              </span>
-            </div>
-          )}
-          <button
-            type="button"
-            onClick={() => setExpanded((value) => !value)}
-            className="rubber-pad bg-[#2a2a30] px-4 py-2 font-['DM_Sans'] text-xs font-bold uppercase tracking-wider text-[#9a9890]"
-          >
-            {expanded ? '▲ Collapse' : '▼ Expand'}
-          </button>
-        </div>
-      </div>
-
-      {expanded ? (
-        <TrackEditor
-          effective={track.effective}
-          overrides={track.overrides}
-          onTextChange={(key, value) => onTextChange(track.id, key, value)}
-          onClearField={(key) => onClearField(track.id, key)}
-          onCoverChange={(file) => onCoverChange(track.id, file)}
-          onResetTrack={() => onResetTrack(track.id)}
+      {/* Circular cover art */}
+      {track.effective.coverArt ? (
+        <img
+          src={track.effective.coverArt.previewUrl}
+          alt={title}
+          className="art-vinyl object-cover flex-shrink-0"
+          style={{ width: '42%', aspectRatio: '1' }}
         />
-      ) : null}
-    </article>
+      ) : (
+        <div
+          className="art-vinyl flex-shrink-0 flex items-center justify-center"
+          style={{
+            width: '42%',
+            aspectRatio: '1',
+            background: isSelected ? '#141408' : '#141416',
+          }}
+        >
+          <span
+            style={{
+              fontFamily: 'var(--font-mono)',
+              fontSize: '0.45rem',
+              letterSpacing: '0.1em',
+              textTransform: 'uppercase',
+              color: isSelected ? '#4a3a10' : '#2a2a2e',
+            }}
+          >
+            NO ART
+          </span>
+        </div>
+      )}
+
+      {/* Track info */}
+      <div style={{ width: '100%', textAlign: 'center', overflow: 'hidden' }}>
+        <p
+          style={{
+            fontFamily: 'var(--font-sans)',
+            fontWeight: 600,
+            fontSize: 'clamp(0.6rem, 1.2vw, 0.78rem)',
+            color: isSelected ? '#e8d8a0' : '#c8c4b8',
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            lineHeight: 1.3,
+            textShadow: isSelected ? '0 0 8px rgba(196,164,74,0.4)' : 'none',
+          }}
+        >
+          {title}
+        </p>
+        {(artist || album) && (
+          <p
+            style={{
+              fontFamily: 'var(--font-mono)',
+              fontSize: 'clamp(0.48rem, 0.9vw, 0.6rem)',
+              color: isSelected ? '#9a8840' : '#5a5850',
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              lineHeight: 1.3,
+              marginTop: '2px',
+            }}
+          >
+            {[artist, album].filter(Boolean).join(' · ')}
+          </p>
+        )}
+      </div>
+    </button>
   );
 }
