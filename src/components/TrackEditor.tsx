@@ -22,7 +22,7 @@ export function TrackEditor({
   const [mode, setMode] = useState<'program' | 'master'>('program');
 
   return (
-    <div className="editor-panel flex flex-col gap-3 overflow-hidden" style={{ padding: '16px', minHeight: 0 }}>
+    <div className="editor-panel flex flex-col gap-2 overflow-hidden" style={{ padding: '10px 14px 12px', minHeight: 0 }}>
       {/* ── Mode Toggle ── */}
       <div className="flex gap-2 shrink-0">
         <button
@@ -31,7 +31,7 @@ export function TrackEditor({
           onClick={() => { sfxClick(); setMode('program'); }}
           className="flex-1 flex items-center justify-center gap-2 rounded border font-bold transition-all duration-100"
           style={{
-            padding: '10px 8px',
+            padding: '7px 8px',
             fontFamily: 'var(--font-mono)',
             fontSize: '0.58rem',
             letterSpacing: '0.12em',
@@ -62,7 +62,7 @@ export function TrackEditor({
           onClick={() => { sfxClick(); setMode('master'); }}
           className="flex-1 flex items-center justify-center gap-2 rounded border font-bold transition-all duration-100"
           style={{
-            padding: '10px 8px',
+            padding: '7px 8px',
             fontFamily: 'var(--font-mono)',
             fontSize: '0.58rem',
             letterSpacing: '0.12em',

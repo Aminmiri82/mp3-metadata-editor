@@ -26,7 +26,7 @@
 .mpc-chassis {
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  grid-template-rows: minmax(0, 35fr) minmax(0, 65fr);
+  grid-template-rows: minmax(0, 40fr) minmax(0, 60fr);
   gap: 10px;
   padding: 16px 20px 20px;
   background-color: #1e1e22;
@@ -131,12 +131,12 @@
     ),
     linear-gradient(
       180deg,
-      transparent calc(35% - 1px),
-      rgba(0, 0, 0, 0.4) calc(35% - 1px),
-      rgba(0, 0, 0, 0.4) 35%,
-      rgba(255, 255, 255, 0.03) 35%,
-      rgba(255, 255, 255, 0.03) calc(35% + 1px),
-      transparent calc(35% + 1px)
+      transparent calc(40% - 1px),
+      rgba(0, 0, 0, 0.4) calc(40% - 1px),
+      rgba(0, 0, 0, 0.4) 40%,
+      rgba(255, 255, 255, 0.03) 40%,
+      rgba(255, 255, 255, 0.03) calc(40% + 1px),
+      transparent calc(40% + 1px)
     ),
     linear-gradient(rgba(22, 22, 26, 0.88), rgba(22, 22, 26, 0.90)),
     url('/brushed-metal.jpg');

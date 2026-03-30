@@ -44,7 +44,7 @@ export function AppShell() {
         style={{ bottom: '14px', left: '24px', transform: 'rotate(1.8deg)' }}
       />
 
-      <div className="panel flex flex-col" style={{ padding: '12px 14px', overflow: 'hidden', minHeight: 0, gap: '10px' }}>
+      <div className="panel flex flex-col" style={{ padding: '12px 14px', overflowX: 'hidden', overflowY: 'auto', minHeight: 0, gap: '10px' }}>
         <BrandHeader knobAngle={brandKnob.angle} onKnobMouseDown={brandKnob.onMouseDown} />
         <LcdStatus isParsing={isParsing} trackCount={tracks.length} />
         <DecorControls />

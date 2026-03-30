@@ -60,8 +60,8 @@ export function ProgramMode({
     Object.prototype.hasOwnProperty.call(overrides, key);
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-start gap-3" style={{ marginBottom: '2px' }}>
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-start gap-3" style={{ marginBottom: '0px' }}>
         <CoverArtPicker
           alt="Track cover"
           emptyLabel="No Art"
@@ -123,7 +123,7 @@ export function ProgramMode({
             onChange={(event) => onTextChange('title', event.target.value)}
             placeholder="Track title"
             className="recessed-input w-full"
-            style={{ padding: '5px 8px' }}
+            style={{ padding: '4px 8px' }}
           />
         </div>
       </div>
@@ -136,10 +136,10 @@ export function ProgramMode({
           <div key={field.key} className="flex items-start gap-2">
             <span
               className={`led ${lit ? 'led-cyan' : 'led-dim'}`}
-              style={{ marginTop: '8px', flexShrink: 0 }}
+              style={{ marginTop: '7px', flexShrink: 0 }}
             />
             <div className="flex-1 min-w-0">
-              <div className="flex items-center justify-between" style={{ marginBottom: '2px' }}>
+              <div className="flex items-center justify-between" style={{ marginBottom: '1px' }}>
                 <label htmlFor={`prog-${field.key}`} className="faceplate-label">
                   {field.label}
                 </label>
@@ -170,9 +170,9 @@ export function ProgramMode({
                   value={value}
                   onChange={(event) => onTextChange(field.key, event.target.value)}
                   placeholder={field.placeholder}
-                  rows={2}
+                  rows={1}
                   className="recessed-input w-full"
-                  style={{ padding: '5px 8px', resize: 'vertical' }}
+                  style={{ padding: '4px 8px', resize: 'vertical' }}
                 />
               ) : (
                 <input
@@ -181,7 +181,7 @@ export function ProgramMode({
                   onChange={(event) => onTextChange(field.key, event.target.value)}
                   placeholder={field.placeholder}
                   className="recessed-input w-full"
-                  style={{ padding: '5px 8px' }}
+                  style={{ padding: '4px 8px' }}
                 />
               )}
             </div>
@@ -199,7 +199,7 @@ export function ProgramMode({
 
           return (
             <div key={field.key} className="min-w-0">
-              <div className="flex items-center justify-between" style={{ marginBottom: '2px' }}>
+              <div className="flex items-center justify-between" style={{ marginBottom: '1px' }}>
                 <label htmlFor={`prog-${field.key}`} className="faceplate-label">
                   {field.label}
                 </label>
@@ -230,7 +230,7 @@ export function ProgramMode({
                 onChange={(event) => onTextChange(field.key, event.target.value)}
                 placeholder={field.placeholder}
                 className="recessed-input w-full"
-                style={{ padding: '5px 8px' }}
+                style={{ padding: '4px 8px' }}
               />
             </div>
           );
@@ -241,7 +241,7 @@ export function ProgramMode({
         type="button"
         onClick={onResetTrack}
         className="rubber-pad self-start bg-[#2a1a1a] font-['DM_Sans'] text-xs font-semibold text-[#7a4a3a]"
-        style={{ padding: '5px 12px', marginTop: '4px' }}
+        style={{ padding: '4px 12px', marginTop: '2px' }}
       >
         Reset Track
       </button>

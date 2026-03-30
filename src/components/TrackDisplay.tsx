@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { useKnob } from '../lib/useKnob';
-import { sfxClick } from '../lib/useSfx';
 import type { TrackRecord } from '../lib/types';
 import { Waveform } from './Waveform';
 
@@ -12,9 +10,59 @@ type BootStage = 'dark' | 'flicker' | 'init' | 'ready' | 'done';
 
 let booted = false;
 
+/* ── Simulated LCD bar meter ────────────────────────── */
+function LcdMeter({ level, segments = 8 }: { level: number; segments?: number }) {
+  return (
+    <div className="flex gap-px" style={{ height: '10px' }}>
+      {Array.from({ length: segments }, (_, i) => {
+        const filled = i < Math.round(level * segments);
+        const isHot = i >= segments - 2;
+        return (
+          <div
+            key={i}
+            style={{
+              width: '5px',
+              height: '100%',
+              borderRadius: '1px',
+              background: filled
+                ? isHot ? '#7a6a2a' : '#3a7a3a'
+                : '#0e1e0e',
+              boxShadow: filled
+                ? isHot
+                  ? '0 0 3px rgba(122,106,42,0.4)'
+                  : '0 0 2px rgba(58,122,58,0.3)'
+                : 'none',
+              transition: 'background 120ms ease',
+            }}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+/* ── Animated level meter that shifts over time ─────── */
+function AnimatedMeter({ label, baseLevel }: { label: string; baseLevel: number }) {
+  const [level, setLevel] = useState(baseLevel);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setLevel(baseLevel + (Math.random() - 0.5) * 0.25);
+    }, 300);
+    return () => clearInterval(id);
+  }, [baseLevel]);
+
+  return (
+    <div className="flex items-center gap-1">
+      <span className="lcd-label" style={{ fontSize: '0.7rem', width: '14px', textAlign: 'right' }}>
+        {label}
+      </span>
+      <LcdMeter level={Math.max(0, Math.min(1, level))} />
+    </div>
+  );
+}
+
 export function TrackDisplay({ track }: TrackDisplayProps) {
-  const knobA = useKnob(180);
-  const knobB = useKnob(90);
   const [boot, setBoot] = useState<BootStage>(() => (booted ? 'done' : 'dark'));
 
   useEffect(() => {
@@ -87,6 +135,28 @@ export function TrackDisplay({ track }: TrackDisplayProps) {
       className="lcd-screen flex flex-col"
       style={{ height: '100%', boxSizing: 'border-box', overflow: 'hidden' }}
     >
+      {/* Status bar — like an MPC's top status line */}
+      <div
+        className="flex items-center justify-between"
+        style={{
+          padding: '6px 14px 4px',
+          borderBottom: '1px solid #0e1e0e',
+          flexShrink: 0,
+          position: 'relative',
+          zIndex: 4,
+        }}
+      >
+        <span className="lcd-label" style={{ fontSize: '0.72rem', letterSpacing: '0.14em' }}>
+          MAIN
+        </span>
+        <span className="lcd-value" style={{ fontSize: '0.72rem', letterSpacing: '0.1em' }}>
+          001.01.000
+        </span>
+        <span className="lcd-label" style={{ fontSize: '0.72rem', letterSpacing: '0.1em' }}>
+          SEQ:01
+        </span>
+      </div>
+
       {/* Top section: art + metadata side by side */}
       <div className="flex flex-1 min-h-0">
         {/* Cover art — 35% width */}
@@ -100,9 +170,9 @@ export function TrackDisplay({ track }: TrackDisplayProps) {
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: '14px',
+            padding: '10px 14px',
             boxSizing: 'border-box',
-            gap: '10px',
+            gap: '8px',
           }}
         >
           <div style={{ width: '100%', aspectRatio: '1', position: 'relative' }}>
@@ -125,22 +195,10 @@ export function TrackDisplay({ track }: TrackDisplayProps) {
             )}
           </div>
 
-          {/* Decorative controls */}
-          <div className="flex items-center gap-2">
-            <div
-              className="knob-small knob-interactive"
-              style={{ transform: `rotate(${knobA.angle}deg)` }}
-              onMouseDown={knobA.onMouseDown}
-            />
-            <div
-              className="knob-small knob-interactive"
-              style={{ transform: `rotate(${knobB.angle}deg)` }}
-              onMouseDown={knobB.onMouseDown}
-            />
-            <div className="flex gap-1 ml-1">
-              <button type="button" className="micro-btn" onMouseDown={sfxClick} />
-              <button type="button" className="micro-btn-red micro-btn" onMouseDown={sfxClick} />
-            </div>
+          {/* Level meters — these belong on-screen */}
+          <div className="flex flex-col gap-1" style={{ width: '100%' }}>
+            <AnimatedMeter label="L" baseLevel={0.65} />
+            <AnimatedMeter label="R" baseLevel={0.58} />
           </div>
         </div>
 
@@ -150,7 +208,7 @@ export function TrackDisplay({ track }: TrackDisplayProps) {
           style={{
             position: 'relative',
             zIndex: 4,
-            padding: '14px 16px 14px 0',
+            padding: '10px 16px 10px 0',
             gap: '2px',
             scrollbarWidth: 'none',
           }}
@@ -173,6 +231,25 @@ export function TrackDisplay({ track }: TrackDisplayProps) {
               />
             </div>
           ))}
+
+          {/* Playback time + file info — bottom of metadata area */}
+          <div
+            style={{
+              marginTop: 'auto',
+              paddingTop: '6px',
+              borderTop: '1px solid #0e1e0e',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }}
+          >
+            <span className="lcd-value" style={{ fontSize: '1.1rem', letterSpacing: '0.06em' }}>
+              00:00.00
+            </span>
+            <span className="lcd-label" style={{ fontSize: '0.68rem', opacity: 0.6, letterSpacing: '0.08em' }}>
+              {(track.file.size ? (track.file.size / 1024 / 1024).toFixed(1) + 'MB' : 'MP3')}
+            </span>
+          </div>
         </div>
       </div>
 

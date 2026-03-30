@@ -23,18 +23,20 @@ async function extractPeaks(file: File, buckets: number): Promise<number[]> {
   const audioBuf = await ctx.decodeAudioData(arrayBuf);
   const raw = audioBuf.getChannelData(0);
   const step = Math.floor(raw.length / buckets);
-  const peaks: number[] = [];
+  const rms: number[] = [];
 
   for (let i = 0; i < buckets; i++) {
-    let max = 0;
+    let sum = 0;
     const start = i * step;
     const end = Math.min(start + step, raw.length);
     for (let j = start; j < end; j++) {
-      const abs = Math.abs(raw[j]);
-      if (abs > max) max = abs;
+      sum += raw[j] * raw[j];
     }
-    peaks.push(max);
+    rms.push(Math.sqrt(sum / (end - start)));
   }
+
+  const maxRms = Math.max(...rms) || 1;
+  const peaks = rms.map((v) => Math.pow(v / maxRms, 0.65));
 
   cache.set(key, peaks);
   return peaks;
@@ -76,7 +78,7 @@ export function Waveform({ file, color = '#3a6a3a', height = 32 }: WaveformProps
 
     ctx.fillStyle = color;
     for (let i = 0; i < peaks.length; i++) {
-      const barH = Math.max(1, peaks[i] * mid * 0.9);
+      const barH = Math.max(1, peaks[i] * mid * 0.85);
       const x = i * barW;
       ctx.fillRect(x, mid - barH, Math.max(1, barW - 0.5), barH * 2);
     }

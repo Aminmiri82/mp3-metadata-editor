@@ -98,3 +98,14 @@
 .editor-panel {
   position: relative;
 }
+
+/* ── Hidden scrollbars (keep layout clean) ──────────── */
+.panel::-webkit-scrollbar,
+.section-panel::-webkit-scrollbar {
+  display: none;
+}
+
+.panel,
+.section-panel {
+  scrollbar-width: none;
+}

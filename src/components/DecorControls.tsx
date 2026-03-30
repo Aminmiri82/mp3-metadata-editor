@@ -2,22 +2,92 @@ import { useState, useRef, useCallback, useEffect } from 'react';
 import { useKnob } from '../lib/useKnob';
 import { sfxClick, sfxSlide } from '../lib/useSfx';
 
+/* ── Button / knob definitions ──────────────────────── */
+
 const FN_KEYS = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6'] as const;
 
 const TRANSPORT = [
   { id: 'rec', label: 'Rec', cls: 'transport-btn-rec', led: true },
-  { id: 'play', label: 'Play', cls: 'transport-btn-play' },
+  { id: 'overdub', label: 'Over Dub', cls: '' },
   { id: 'stop', label: 'Stop', cls: 'transport-btn-stop' },
-  { id: 'overdub', label: 'Overdub', cls: '' },
+  { id: 'play', label: 'Play', cls: 'transport-btn-play' },
 ] as const;
+
+const QLINK_LABELS = ['Q1', 'Q2', 'Q3', 'Q4'] as const;
+
+const EDIT_BTNS = [
+  { label: 'Erase', cls: 'micro-btn-red' },
+  { label: 'Copy', cls: '' },
+  { label: 'Paste', cls: '' },
+  { label: 'Undo', cls: '' },
+] as const;
+
+const MODE_BTNS = [
+  { label: 'Main', cls: '' },
+  { label: 'Trim', cls: '' },
+  { label: 'Program', cls: '' },
+  { label: 'Song', cls: '' },
+  { label: 'Step Edit', cls: '' },
+] as const;
+
+const FEATURE_BTNS = [
+  { label: 'Full Level', cls: '' },
+  { label: '16 Levels', cls: '' },
+  { label: 'Note Repeat', cls: '' },
+  { label: 'Tap Tempo', cls: '' },
+  { label: 'Timing Correct', cls: '' },
+  { label: 'Shift', cls: 'micro-btn-shift' },
+] as const;
+
+/* ── Labeled knob component ─────────────────────────── */
+function LabeledKnob({ label, initialAngle }: { label: string; initialAngle: number }) {
+  const knob = useKnob(initialAngle);
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <div
+        className="knob-small knob-interactive"
+        style={{ transform: `rotate(${knob.angle}deg)` }}
+        onMouseDown={knob.onMouseDown}
+      />
+      <span className="faceplate-label" style={{ fontSize: '0.38rem', lineHeight: 1 }}>
+        {label}
+      </span>
+    </div>
+  );
+}
+
+/* ── Labeled text button ────────────────────────────── */
+function LabeledBtn({
+  label,
+  cls = '',
+  active = false,
+  onPress,
+}: {
+  label: string;
+  cls?: string;
+  active?: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={`decor-labeled-btn ${cls} ${active ? 'decor-labeled-btn-active' : ''}`}
+      onMouseDown={onPress}
+    >
+      {label}
+    </button>
+  );
+}
+
+/* ── Main component ─────────────────────────────────── */
 
 export function DecorControls() {
   const [faderPos, setFaderPos] = useState(35);
   const [activeTransport, setActiveTransport] = useState<string | null>(null);
   const [pressedFn, setPressedFn] = useState<string | null>(null);
-  const [pressedMicro, setPressedMicro] = useState<number | null>(null);
-  const knobA = useKnob(220);
-  const knobB = useKnob(140);
+  const [pressedEdit, setPressedEdit] = useState<string | null>(null);
+  const [activeMode, setActiveMode] = useState('Main');
+  const [activeFeatures, setActiveFeatures] = useState<Set<string>>(new Set());
 
   const faderRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
@@ -65,15 +135,25 @@ export function DecorControls() {
     setTimeout(() => setPressedFn(null), 150);
   };
 
-  const flashMicro = (idx: number) => {
+  const flashEdit = (label: string) => {
     sfxClick();
-    setPressedMicro(idx);
-    setTimeout(() => setPressedMicro(null), 120);
+    setPressedEdit(label);
+    setTimeout(() => setPressedEdit(null), 120);
+  };
+
+  const toggleFeature = (label: string) => {
+    sfxClick();
+    setActiveFeatures((prev) => {
+      const next = new Set(prev);
+      if (next.has(label)) next.delete(label);
+      else next.add(label);
+      return next;
+    });
   };
 
   return (
     <>
-      {/* Function keys F1–F6 */}
+      {/* ── Row 1: F-keys ────────────────────────────── */}
       <div className="flex gap-1">
         {FN_KEYS.map((key) => (
           <button
@@ -86,7 +166,26 @@ export function DecorControls() {
         ))}
       </div>
 
-      {/* Transport controls + knobs */}
+      {/* ── Row 2: Q-Link knobs + mode buttons ──────── */}
+      <div className="flex items-center gap-3">
+        <div className="flex items-end gap-2">
+          {QLINK_LABELS.map((label, i) => (
+            <LabeledKnob key={label} label={label} initialAngle={45 + i * 70} />
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-1 flex-1 justify-end">
+          {MODE_BTNS.map((btn) => (
+            <LabeledBtn
+              key={btn.label}
+              label={btn.label}
+              active={activeMode === btn.label}
+              onPress={() => { sfxClick(); setActiveMode(btn.label); }}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* ── Row 3: Transport + edit buttons ────────── */}
       <div className="flex items-center gap-2">
         {TRANSPORT.map((t) => (
           <button
@@ -104,22 +203,23 @@ export function DecorControls() {
             {t.label}
           </button>
         ))}
-        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '6px' }}>
-          {[knobA, knobB].map((knob, i) => (
-            <div
-              key={i}
-              className="knob-small knob-interactive"
-              style={{ transform: `rotate(${knob.angle}deg)` }}
-              onMouseDown={knob.onMouseDown}
+        <div className="flex gap-1 ml-auto">
+          {EDIT_BTNS.map((btn) => (
+            <LabeledBtn
+              key={btn.label}
+              label={btn.label}
+              cls={btn.cls}
+              active={pressedEdit === btn.label}
+              onPress={() => flashEdit(btn.label)}
             />
           ))}
         </div>
       </div>
 
-      {/* Fader + micro buttons row */}
+      {/* ── Row 4: Fader + feature buttons ───────────── */}
       <div className="flex items-center gap-2">
-        <span className="faceplate-label" style={{ fontSize: '0.5rem', flexShrink: 0 }}>
-          Level
+        <span className="faceplate-label" style={{ fontSize: '0.42rem', flexShrink: 0 }}>
+          Rec Vol
         </span>
         <div
           ref={faderRef}
@@ -134,13 +234,14 @@ export function DecorControls() {
             style={{ left: `calc(${faderPos}% - 12px)` }}
           />
         </div>
-        <div className="flex gap-1 ml-1">
-          {['micro-btn-red', 'micro-btn-green', '', ''].map((cls, i) => (
-            <button
-              key={i}
-              type="button"
-              className={`micro-btn ${cls} ${pressedMicro === i ? 'micro-btn-active' : ''}`}
-              onMouseDown={() => flashMicro(i)}
+        <div className="flex items-center gap-1 flex-wrap">
+          {FEATURE_BTNS.map((btn) => (
+            <LabeledBtn
+              key={btn.label}
+              label={btn.label}
+              cls={btn.cls}
+              active={activeFeatures.has(btn.label)}
+              onPress={() => toggleFeature(btn.label)}
             />
           ))}
         </div>
