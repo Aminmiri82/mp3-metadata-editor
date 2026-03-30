@@ -1,5 +1,6 @@
 import { useDropzone } from 'react-dropzone';
 import type { TrackRecord } from '../lib/types';
+import { EmptyPad } from './EmptyPad';
 import { TrackCard } from './TrackCard';
 
 const PAD_COUNT = 16;
@@ -98,47 +99,5 @@ export function TrackList({
         </div>
       </div>
     </section>
-  );
-}
-
-function EmptyPad({
-  number,
-  onOpen,
-  disabled,
-}: {
-  number: number;
-  onOpen: () => void;
-  disabled: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      className="mpc-pad mpc-pad-empty"
-      onClick={onOpen}
-      disabled={disabled}
-      aria-label={`Load tracks into pad ${number}`}
-    >
-      <span className="pad-number">{String(number).padStart(2, '0')}</span>
-      <div
-        style={{
-          width: '36%',
-          aspectRatio: '1',
-          borderRadius: '50%',
-          background: '#141416',
-          boxShadow: 'inset 0 2px 6px rgba(0,0,0,0.7)',
-        }}
-      />
-      <span
-        style={{
-          fontFamily: 'var(--font-mono)',
-          fontSize: '0.46rem',
-          letterSpacing: '0.12em',
-          textTransform: 'uppercase',
-          color: '#2a2a2e',
-        }}
-      >
-        — empty —
-      </span>
-    </button>
   );
 }

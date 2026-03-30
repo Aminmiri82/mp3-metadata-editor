@@ -1,0 +1,149 @@
+/* ── MPC Pad ──────────────────────────────────────── */
+.mpc-pad {
+  position: relative;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 80ms cubic-bezier(0.2, 0, 0.2, 1), box-shadow 80ms cubic-bezier(0.2, 0, 0.2, 1), background 120ms ease;
+  background: #222226;
+  border: 1px solid #2e2e34;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.55),
+    inset 1px 0 0 rgba(255, 255, 255, 0.04),
+    inset -1px 0 0 rgba(0, 0, 0, 0.3),
+    0 5px 12px rgba(0, 0, 0, 0.7),
+    0 2px 4px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 14px 6px 8px;
+  user-select: none;
+}
+
+.mpc-pad:hover {
+  background: #28282e;
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.5),
+    0 7px 18px rgba(0, 0, 0, 0.7),
+    0 3px 6px rgba(0, 0, 0, 0.4);
+}
+
+.mpc-pad:active {
+  transform: translateY(3px) scale(0.97);
+  box-shadow:
+    inset 0 4px 12px rgba(0, 0, 0, 0.8),
+    inset 0 2px 4px rgba(0, 0, 0, 0.6),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.2),
+    0 0 2px rgba(0, 0, 0, 0.4);
+  background: #1e1e22;
+  transition: transform 30ms cubic-bezier(0.2, 0, 0.2, 1), box-shadow 30ms cubic-bezier(0.2, 0, 0.2, 1), background 30ms ease;
+}
+
+/* Selected / armed pad */
+.mpc-pad-active {
+  background: #1e1e14;
+  border-color: #c4a44a;
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 3px 8px rgba(0, 0, 0, 0.6),
+    inset 0 1px 3px rgba(0, 0, 0, 0.4),
+    0 0 0 1px #c4a44a,
+    0 0 12px rgba(196, 164, 74, 0.35),
+    0 0 28px rgba(196, 164, 74, 0.12),
+    0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* Warning pad (parse fallback) */
+.mpc-pad-warning {
+  border-color: #6a5a1a;
+}
+
+.mpc-pad-warning::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 7px;
+  background: rgba(196, 164, 74, 0.04);
+  pointer-events: none;
+}
+
+/* Error pad */
+.mpc-pad-error {
+  border-color: #7a3020;
+}
+
+.mpc-pad-error::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 7px;
+  background: rgba(232, 115, 74, 0.04);
+  pointer-events: none;
+}
+
+/* Empty / unloaded pad */
+.mpc-pad-empty {
+  cursor: pointer;
+  background: #19191c;
+  border-color: #222226;
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.02),
+    0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.mpc-pad-empty:hover {
+  transform: none;
+  background: #19191c;
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.6),
+    0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* ── Pad number badge ─────────────────────────────── */
+.pad-number {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #3a3a3e;
+  line-height: 1;
+}
+
+.mpc-pad-active .pad-number {
+  color: #c4a44a;
+  text-shadow: 0 0 6px rgba(196, 164, 74, 0.5);
+}
+
+/* ── Pad rubber texture ──────────────────────────────
+   Fine noise overlay to simulate matte rubber surface */
+.mpc-pad::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 7px;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 128px 128px;
+  opacity: 0.035;
+  pointer-events: none;
+  z-index: 1;
+  mix-blend-mode: overlay;
+}
+
+.mpc-pad:hover::before {
+  opacity: 0.055;
+}
+
+.mpc-pad:active::before {
+  opacity: 0.07;
+}

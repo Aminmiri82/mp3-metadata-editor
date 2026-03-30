@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
-import { sfxClick, sfxSlide, sfxTick } from '../lib/useSfx';
+import { useKnob } from '../lib/useKnob';
+import { sfxClick, sfxSlide } from '../lib/useSfx';
 
 const FN_KEYS = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6'] as const;
 
@@ -15,12 +16,11 @@ export function DecorControls() {
   const [activeTransport, setActiveTransport] = useState<string | null>(null);
   const [pressedFn, setPressedFn] = useState<string | null>(null);
   const [pressedMicro, setPressedMicro] = useState<number | null>(null);
-  const [knobAngles, setKnobAngles] = useState([220, 140]);
+  const knobA = useKnob(220);
+  const knobB = useKnob(140);
 
   const faderRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
-  const knobDrag = useRef<{ idx: number; startY: number; startAngle: number } | null>(null);
-  const lastTickAngle = useRef(0);
   const lastSlidePos = useRef(35);
 
   const handleFaderMove = useCallback((clientX: number) => {
@@ -38,23 +38,9 @@ export function DecorControls() {
   useEffect(() => {
     const onMove = (e: MouseEvent) => {
       if (dragging.current) handleFaderMove(e.clientX);
-      if (knobDrag.current) {
-        const delta = knobDrag.current.startY - e.clientY;
-        const nextAngle = knobDrag.current.startAngle + delta * 2;
-        setKnobAngles((prev) => {
-          const next = [...prev];
-          next[knobDrag.current!.idx] = nextAngle;
-          return next;
-        });
-        if (Math.abs(nextAngle - lastTickAngle.current) >= 8) {
-          lastTickAngle.current = nextAngle;
-          sfxTick();
-        }
-      }
     };
     const onUp = () => {
       dragging.current = false;
-      knobDrag.current = null;
     };
     window.addEventListener('mousemove', onMove);
     window.addEventListener('mouseup', onUp);
@@ -109,7 +95,7 @@ export function DecorControls() {
             className={`transport-btn ${t.cls} ${activeTransport === t.id ? 'transport-active' : ''}`}
             onClick={() => handleTransport(t.id)}
           >
-            {t.led && (
+            {'led' in t && t.led && (
               <span
                 className={`led ${activeTransport === 'rec' ? 'led-red led-blink' : 'led-red'}`}
                 style={{ width: '5px', height: '5px' }}
@@ -119,15 +105,12 @@ export function DecorControls() {
           </button>
         ))}
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '6px' }}>
-          {knobAngles.map((angle, i) => (
+          {[knobA, knobB].map((knob, i) => (
             <div
               key={i}
               className="knob-small knob-interactive"
-              style={{ transform: `rotate(${angle}deg)` }}
-              onMouseDown={(e) => {
-                knobDrag.current = { idx: i, startY: e.clientY, startAngle: angle };
-                lastTickAngle.current = angle;
-              }}
+              style={{ transform: `rotate(${knob.angle}deg)` }}
+              onMouseDown={knob.onMouseDown}
             />
           ))}
         </div>

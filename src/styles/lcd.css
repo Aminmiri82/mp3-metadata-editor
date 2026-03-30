@@ -1,0 +1,209 @@
+/* ── LCD display panel ────────────────────────────── */
+.lcd-panel {
+  background: #0d1f2d;
+  border-radius: 4px;
+  border: 1px solid #0a1520;
+  box-shadow:
+    inset 0 2px 8px rgba(0, 0, 0, 0.8),
+    inset 0 0 20px rgba(0, 20, 40, 0.6),
+    0 0 0 2px #1a2530,
+    0 0 0 3px #0a0f14;
+  position: relative;
+  overflow: hidden;
+}
+
+.lcd-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.12) 2px,
+    rgba(0, 0, 0, 0.12) 4px
+  );
+  background-size: 100% 4px;
+  pointer-events: none;
+  z-index: 1;
+  animation: scanline-scroll 0.8s linear infinite;
+}
+
+.lcd-text {
+  font-family: "VT323Local", monospace !important;
+  color: #7ab8d4 !important;
+  text-shadow:
+    0 0 6px rgba(122, 184, 212, 0.8),
+    0 0 12px rgba(122, 184, 212, 0.4);
+  position: relative;
+  z-index: 2;
+}
+
+.lcd-amber {
+  font-family: "VT323Local", monospace !important;
+  color: #c4a44a !important;
+  text-shadow:
+    0 0 6px rgba(196, 164, 74, 0.7),
+    0 0 12px rgba(196, 164, 74, 0.3);
+  position: relative;
+  z-index: 2;
+}
+
+/* ── Enhanced MPC-style LCD screen ───────────────── */
+.lcd-screen {
+  background: #0a1a0a;
+  border-radius: 4px;
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    inset 0 3px 12px rgba(0, 0, 0, 0.9),
+    inset 0 0 30px rgba(0, 20, 0, 0.4),
+    0 0 0 3px #0e0e10,
+    0 0 0 5px #2a2a2e,
+    0 0 0 6px #1a1a1e,
+    0 0 0 8px #0e0e10;
+}
+
+.lcd-screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0, 0, 0, 0.2) 2px,
+      rgba(0, 0, 0, 0.2) 4px
+    );
+  background-size: 100% 4px;
+  pointer-events: none;
+  z-index: 3;
+  animation: scanline-scroll 0.8s linear infinite;
+}
+
+@keyframes scanline-scroll {
+  from { background-position: 0 0; }
+  to { background-position: 0 4px; }
+}
+
+.lcd-screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(40, 120, 40, 0.07) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.lcd-screen .lcd-label {
+  font-family: "VT323Local", monospace !important;
+  color: #3a6a3a;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  position: relative;
+  z-index: 4;
+}
+
+.lcd-screen .lcd-value {
+  font-family: "VT323Local", monospace !important;
+  color: #8aba7a;
+  text-shadow:
+    0 0 4px rgba(138, 186, 122, 0.3);
+  position: relative;
+  z-index: 4;
+}
+
+.lcd-screen .lcd-value-dim {
+  font-family: "VT323Local", monospace !important;
+  color: #1e3a1e;
+  position: relative;
+  z-index: 4;
+}
+
+/* ── LCD boot sequence ───────────────────────────────── */
+@keyframes lcd-boot-flicker {
+  0% { background: #0a1a0a; }
+  15% { background: #1a3a1a; }
+  25% { background: #0a1a0a; }
+  40% { background: #0e2e0e; }
+  55% { background: #0a1a0a; }
+  70% { background: #1a4a1a; }
+  85% { background: #0a1a0a; }
+  100% { background: #0a1a0a; }
+}
+
+.lcd-boot-flicker {
+  animation: lcd-boot-flicker 0.3s ease-out;
+  border-radius: 4px;
+}
+
+@keyframes lcd-boot-fadein {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.lcd-boot-fadein {
+  animation: lcd-boot-fadein 0.3s ease-out;
+}
+
+/* ── LCD marquee scroll ──────────────────────────────── */
+@keyframes lcd-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* ── LCD pixel grid & phosphor ───────────────────────
+   Dot-matrix grid layered with scanlines for CRT feel */
+.lcd-screen::before {
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0, 0, 0, 0.18) 2px,
+      rgba(0, 0, 0, 0.18) 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 2px,
+      rgba(0, 0, 0, 0.06) 2px,
+      rgba(0, 0, 0, 0.06) 3px
+    );
+  background-size: 100% 4px, 3px 100%;
+  animation: scanline-scroll 0.8s linear infinite;
+}
+
+/* Enhanced phosphor bloom + fingerprint smudge */
+.lcd-screen::after {
+  background:
+    radial-gradient(ellipse at 65% 40%, rgba(60, 140, 60, 0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(40, 120, 40, 0.09) 0%, transparent 65%);
+}
+
+/* Barrel distortion — darken corners */
+.lcd-screen {
+  box-shadow:
+    inset 0 3px 12px rgba(0, 0, 0, 0.9),
+    inset 0 0 30px rgba(0, 20, 0, 0.4),
+    inset 8px 8px 20px rgba(0, 0, 0, 0.25),
+    inset -8px -8px 20px rgba(0, 0, 0, 0.25),
+    inset 8px -8px 20px rgba(0, 0, 0, 0.15),
+    inset -8px 8px 20px rgba(0, 0, 0, 0.15),
+    0 0 0 3px #0e0e10,
+    0 0 0 5px #2a2a2e,
+    0 0 0 6px #1a1a1e,
+    0 0 0 8px #0e0e10;
+}
+
+/* LCD text flicker — barely perceptible life */
+@keyframes lcd-flicker {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.97; }
+}
+
+.lcd-screen .lcd-value {
+  animation: lcd-flicker 0.25s ease-in-out infinite;
+}

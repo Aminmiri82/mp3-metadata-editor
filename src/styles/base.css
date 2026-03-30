@@ -1,0 +1,63 @@
+@theme {
+  --color-ink: #e8e4d8;
+  --color-sand: #242428;
+  --color-clay: #c4a44a;
+  --color-forest: #4a8a6a;
+  --color-paper: #1e1e22;
+  --color-stroke: #3a3a40;
+  --color-lcd: #7ab8d4;
+  --color-hot: #e8734a;
+  --color-base: #18181c;
+  --color-well: #141418;
+  --color-dim: #7a7870;
+  --font-display: "DM Sans", sans-serif;
+  --font-sans: "DM Sans", sans-serif;
+  --font-mono: "Space Mono", monospace;
+  --font-lcd: "VT323Local", monospace;
+}
+
+:root {
+  color: var(--color-ink);
+  background-color: #18181c;
+  background-image:
+    linear-gradient(rgba(18, 18, 20, 0.88), rgba(18, 18, 20, 0.88)),
+    url('/metal.jpg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  font-family: var(--font-sans);
+}
+
+#root::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.65) 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+#root > * {
+  position: relative;
+  z-index: 1;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+::selection {
+  background: rgba(122, 184, 212, 0.3);
+}

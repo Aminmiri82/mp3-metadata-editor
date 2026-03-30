@@ -1,0 +1,349 @@
+/* ── Rubber pad button ────────────────────────────── */
+.rubber-pad {
+  border-radius: 6px;
+  cursor: pointer;
+  transition: transform 60ms ease, box-shadow 60ms ease;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.5),
+    0 4px 8px rgba(0, 0, 0, 0.6),
+    0 2px 3px rgba(0, 0, 0, 0.4);
+}
+
+.rubber-pad:hover:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+    0 2px 4px rgba(0, 0, 0, 0.5),
+    0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.rubber-pad:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.6),
+    0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+.rubber-pad:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* ── Status LED ───────────────────────────────────── */
+.led {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.led-amber {
+  background: #c4a44a;
+  box-shadow: 0 0 6px #c4a44a, 0 0 12px rgba(196, 164, 74, 0.4);
+}
+
+.led-red {
+  background: #e8734a;
+  box-shadow: 0 0 6px #e8734a, 0 0 12px rgba(232, 115, 74, 0.4);
+}
+
+.led-green {
+  background: #4a8a6a;
+  box-shadow: 0 0 5px #4a8a6a, 0 0 10px rgba(74, 138, 106, 0.3);
+}
+
+.led-cyan {
+  background: #7ab8d4;
+  box-shadow: 0 0 5px #7ab8d4, 0 0 10px rgba(122, 184, 212, 0.3);
+}
+
+.led-dim {
+  background: #2a2a2e;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+/* ── Knob decoration ──────────────────────────────── */
+.knob-decor {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background-image:
+    radial-gradient(circle at 40% 38%, rgba(255,255,255,0.08), transparent 60%),
+    url('/radial-metal.jpg');
+  background-size: cover;
+  background-position: center;
+  border: 2px solid #0a0a0e;
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.08),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.6),
+    0 3px 10px rgba(0, 0, 0, 0.8),
+    0 1px 3px rgba(0, 0, 0, 0.5);
+  position: relative;
+}
+
+.knob-decor::after {
+  content: '';
+  position: absolute;
+  top: 15%;
+  left: 48%;
+  width: 2px;
+  height: 25%;
+  background: #5a5a60;
+  border-radius: 1px;
+  box-shadow: 0 0 2px rgba(0,0,0,0.5);
+}
+
+/* ── Small knob variant ──────────────────────────── */
+.knob-small {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background-image:
+    radial-gradient(circle at 40% 38%, rgba(255,255,255,0.06), transparent 60%),
+    url('/radial-metal.jpg');
+  background-size: cover;
+  background-position: center;
+  border: 1.5px solid #0a0a0e;
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.06),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.5),
+    0 2px 6px rgba(0, 0, 0, 0.7);
+  position: relative;
+}
+
+.knob-small::after {
+  content: '';
+  position: absolute;
+  top: 15%;
+  left: 47%;
+  width: 1.5px;
+  height: 25%;
+  background: #5a5a60;
+  border-radius: 1px;
+}
+
+/* ── Decorative micro button ─────────────────────── */
+.micro-btn {
+  width: 22px;
+  height: 18px;
+  border-radius: 2px;
+  flex-shrink: 0;
+  background: #2a2a2e;
+  border: 1px solid #1a1a1e;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+    0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.micro-btn-red {
+  background: #5a2a22;
+  border-color: #3a1a14;
+}
+
+.micro-btn-green {
+  background: #2a4a2e;
+  border-color: #1a2a1a;
+}
+
+.micro-btn {
+  cursor: pointer;
+  transition: transform 50ms ease, box-shadow 50ms ease;
+  user-select: none;
+}
+
+.micro-btn:active,
+.micro-btn-active {
+  transform: translateY(1px) scale(0.95);
+  box-shadow:
+    inset 0 2px 3px rgba(0, 0, 0, 0.6),
+    0 0 0 rgba(0, 0, 0, 0);
+}
+
+.micro-btn-active.micro-btn-red { background: #7a3a30; }
+.micro-btn-active.micro-btn-green { background: #3a6a3e; }
+
+.knob-interactive {
+  cursor: grab;
+  transition: transform 0ms;
+}
+
+.knob-interactive:active {
+  cursor: grabbing;
+}
+
+/* ── Function keys (F1–F6 style) ─────────────────── */
+.fn-key {
+  flex: 1;
+  height: 32px;
+  border-radius: 3px;
+  background:
+    linear-gradient(180deg, #3a3a40 0%, #28282e 100%);
+  border: 1px solid #1a1a1e;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+    0 1px 3px rgba(0, 0, 0, 0.5);
+  position: relative;
+  cursor: pointer;
+  transition: transform 60ms ease, box-shadow 60ms ease;
+  user-select: none;
+}
+
+.fn-key:active,
+.fn-key-active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.5),
+    0 0 0 rgba(0, 0, 0, 0);
+  background: linear-gradient(180deg, #2e2e34 0%, #222228 100%);
+}
+
+.fn-key-active::after {
+  color: #8a8a94;
+}
+
+.fn-key::after {
+  content: attr(data-label);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.52rem;
+  letter-spacing: 0.06em;
+  color: #5a5a60;
+  text-transform: uppercase;
+}
+
+/* ── Transport button ────────────────────────────── */
+.transport-btn {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 3px;
+  background:
+    linear-gradient(180deg, #32323a 0%, #24242a 100%);
+  border: 1px solid #1a1a1e;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+    0 1px 3px rgba(0, 0, 0, 0.4);
+  font-family: var(--font-mono);
+  font-size: 0.54rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #5a5a60;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex-shrink: 0;
+  transition: transform 60ms ease, box-shadow 60ms ease, background 100ms ease;
+  user-select: none;
+}
+
+.transport-btn:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.5),
+    0 0 0 rgba(0, 0, 0, 0);
+}
+
+.transport-btn-rec { background: linear-gradient(180deg, #4a2222 0%, #3a1818 100%); color: #8a4a4a; }
+.transport-btn-play { background: linear-gradient(180deg, #224a28 0%, #183a1c 100%); color: #4a8a5a; }
+.transport-btn-stop { background: linear-gradient(180deg, #3a3a40 0%, #2a2a30 100%); color: #7a7a80; }
+
+.transport-active.transport-btn-rec { background: linear-gradient(180deg, #6a2828 0%, #5a1e1e 100%); color: #d06060; }
+.transport-active.transport-btn-play { background: linear-gradient(180deg, #2a6a30 0%, #1e4a22 100%); color: #6ad07a; }
+.transport-active { box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4), 0 0 8px rgba(255, 255, 255, 0.05); }
+
+@keyframes led-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+
+.led-blink { animation: led-blink 600ms ease-in-out infinite; }
+
+@keyframes led-breathe {
+  0%, 100% { opacity: 0.3; box-shadow: 0 0 2px currentColor; }
+  50% { opacity: 1; box-shadow: 0 0 8px currentColor, 0 0 16px currentColor; }
+}
+
+.led-breathe {
+  animation: led-breathe 3s ease-in-out infinite;
+}
+
+/* ── Interactive horizontal fader ─────────────────── */
+.fader-track {
+  flex: 1;
+  height: 16px;
+  border-radius: 8px;
+  background: #141418;
+  border: 1px solid #0a0a0e;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.6),
+    0 1px 0 rgba(255, 255, 255, 0.04);
+  position: relative;
+}
+
+.fader-interactive {
+  cursor: pointer;
+}
+
+.fader-thumb {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  width: 24px;
+  border-radius: 3px;
+  background:
+    linear-gradient(180deg, #6a6a72 0%, #4a4a52 50%, #3a3a42 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+    0 0 4px rgba(0, 0, 0, 0.5);
+  cursor: grab;
+  transition: background 80ms ease;
+}
+
+.fader-thumb:active {
+  cursor: grabbing;
+  background: linear-gradient(180deg, #7a7a82 0%, #5a5a62 50%, #4a4a52 100%);
+}
+
+/* ── Knob scuff marks ────────────────────────────────
+   Radial wear scratches on the big knob */
+.knob-decor::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(255,255,255,0.03) 15deg,
+    transparent 20deg,
+    transparent 45deg,
+    rgba(255,255,255,0.02) 50deg,
+    transparent 55deg,
+    transparent 120deg,
+    rgba(255,255,255,0.04) 130deg,
+    transparent 135deg,
+    transparent 200deg,
+    rgba(255,255,255,0.02) 210deg,
+    transparent 215deg,
+    transparent 290deg,
+    rgba(255,255,255,0.03) 300deg,
+    transparent 305deg,
+    transparent 360deg
+  );
+  pointer-events: none;
+  z-index: 2;
+}
