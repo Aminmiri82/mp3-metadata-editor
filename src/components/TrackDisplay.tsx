@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { useKnob } from '../lib/useKnob';
 import { sfxClick } from '../lib/useSfx';
 import type { TrackRecord } from '../lib/types';
@@ -7,14 +8,56 @@ type TrackDisplayProps = {
   track: TrackRecord | null;
 };
 
+type BootStage = 'dark' | 'flicker' | 'init' | 'ready' | 'done';
+
+let booted = false;
+
 export function TrackDisplay({ track }: TrackDisplayProps) {
   const knobA = useKnob(180);
   const knobB = useKnob(90);
+  const [boot, setBoot] = useState<BootStage>(() => (booted ? 'done' : 'dark'));
+
+  useEffect(() => {
+    if (booted) return;
+    booted = true;
+
+    setTimeout(() => setBoot('flicker'), 300);
+    setTimeout(() => setBoot('init'), 600);
+    setTimeout(() => setBoot('ready'), 1400);
+    setTimeout(() => setBoot('done'), 2000);
+  }, []);
+
+  // Boot sequence screens
+  if (boot !== 'done') {
+    return (
+      <div
+        className="lcd-screen flex flex-col items-center justify-center gap-3"
+        style={{ padding: '20px', height: '100%', boxSizing: 'border-box' }}
+      >
+        {boot === 'dark' && (
+          <div style={{ opacity: 0 }} />
+        )}
+        {boot === 'flicker' && (
+          <div className="lcd-boot-flicker" style={{ position: 'absolute', inset: 0, zIndex: 5 }} />
+        )}
+        {boot === 'init' && (
+          <p className="lcd-value-dim lcd-boot-fadein" style={{ fontSize: '1.1rem', letterSpacing: '0.12em' }}>
+            INITIALIZING...
+          </p>
+        )}
+        {boot === 'ready' && (
+          <p className="lcd-value lcd-boot-fadein" style={{ fontSize: '1.1rem', letterSpacing: '0.12em' }}>
+            SYSTEM READY
+          </p>
+        )}
+      </div>
+    );
+  }
 
   if (!track) {
     return (
       <div
-        className="lcd-screen flex flex-col items-center justify-center gap-3"
+        className="lcd-screen flex flex-col items-center justify-center gap-3 lcd-boot-fadein"
         style={{ padding: '20px', height: '100%', boxSizing: 'border-box' }}
       >
         <p className="lcd-value-dim" style={{ fontSize: '1.45rem', letterSpacing: '0.08em' }}>
@@ -124,12 +167,10 @@ export function TrackDisplay({ track }: TrackDisplayProps) {
               >
                 {label}
               </span>
-              <span
-                className={`truncate ${val ? 'lcd-value' : 'lcd-value-dim'}`}
-                style={{ fontSize: '1.38rem', lineHeight: 1.25, flex: 1, minWidth: 0 }}
-              >
-                {val || '—'}
-              </span>
+              <LcdMarquee
+                text={val || '—'}
+                dim={!val}
+              />
             </div>
           ))}
         </div>
@@ -147,6 +188,73 @@ export function TrackDisplay({ track }: TrackDisplayProps) {
       >
         <Waveform file={track.file} color="#3a6a3a" height={28} />
       </div>
+    </div>
+  );
+}
+
+/* ── LCD Marquee — scrolls text that overflows ─────── */
+
+const MARQUEE_GAP = '   \u00b7   ';
+const SCROLL_SPEED = 40; // px per second
+
+function LcdMarquee({ text, dim }: { text: string; dim: boolean }) {
+  const outerRef = useRef<HTMLDivElement>(null);
+  const [duration, setDuration] = useState(0); // 0 = no scroll
+
+  useEffect(() => {
+    const check = () => {
+      const el = outerRef.current;
+      if (!el) return;
+      if (el.scrollWidth > el.clientWidth) {
+        setDuration(el.scrollWidth / SCROLL_SPEED);
+      } else {
+        setDuration(0);
+      }
+    };
+
+    // Check immediately and again after font load
+    check();
+    const t1 = setTimeout(check, 100);
+    const t2 = setTimeout(check, 500);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, [text]);
+
+  const cls = dim ? 'lcd-value-dim' : 'lcd-value';
+  const scrolling = duration > 0;
+
+  return (
+    <div
+      ref={outerRef}
+      style={{
+        flex: 1,
+        minWidth: 0,
+        overflow: 'hidden',
+        ...(scrolling
+          ? { maskImage: 'linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent)' }
+          : {}),
+      }}
+    >
+      <span
+        className={cls}
+        style={{
+          fontSize: '1.38rem',
+          lineHeight: 1.25,
+          whiteSpace: 'nowrap',
+          display: 'inline-block',
+          ...(scrolling
+            ? { animation: `lcd-marquee ${duration}s linear infinite` }
+            : {}),
+        }}
+      >
+        {text}
+        {scrolling && (
+          <>
+            {MARQUEE_GAP}
+            {text}
+            {MARQUEE_GAP}
+          </>
+        )}
+      </span>
     </div>
   );
 }

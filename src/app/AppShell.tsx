@@ -276,6 +276,17 @@ export function AppShell() {
       <div className="screw-bl" />
       <div className="screw-br" />
 
+      {/* Decorative stickers */}
+      <div className="chassis-sticker" style={{ bottom: '42%', right: '42%', transform: 'rotate(-2.5deg)' }}>
+        SAMPLE QUEEN
+      </div>
+      <div className="chassis-sticker" style={{ bottom: '14px', left: '24px', transform: 'rotate(1.8deg)' }}>
+        RIP J DILLA
+      </div>
+      <div className="chassis-sticker chassis-sticker-heart" style={{ top: '11px', left: '42%', transform: 'rotate(-4deg)' }}>
+        ♥
+      </div>
+
       {/* ── TOP LEFT: Brand + Controls ── */}
       <div className="panel flex flex-col" style={{ padding: '12px 14px', overflow: 'hidden', minHeight: 0, gap: '10px' }}>
         {/* Brand row */}

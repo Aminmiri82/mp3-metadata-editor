@@ -820,6 +820,36 @@ label:hover .cover-hover-text {
   background: linear-gradient(180deg, #7a7a82 0%, #5a5a62 50%, #4a4a52 100%);
 }
 
+/* ── LCD boot sequence ───────────────────────────────── */
+@keyframes lcd-boot-flicker {
+  0%   { background: #0a1a0a; }
+  15%  { background: #1a3a1a; }
+  25%  { background: #0a1a0a; }
+  40%  { background: #0e2e0e; }
+  55%  { background: #0a1a0a; }
+  70%  { background: #1a4a1a; }
+  85%  { background: #0a1a0a; }
+  100% { background: #0a1a0a; }
+}
+.lcd-boot-flicker {
+  animation: lcd-boot-flicker 0.3s ease-out;
+  border-radius: 4px;
+}
+
+@keyframes lcd-boot-fadein {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.lcd-boot-fadein {
+  animation: lcd-boot-fadein 0.3s ease-out;
+}
+
+/* ── LCD marquee scroll ──────────────────────────────── */
+@keyframes lcd-marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
 /* ══════════════════════════════════════════════════════
    TEXTURE · WEAR · PATINA · LIFE
    ══════════════════════════════════════════════════════ */
@@ -973,6 +1003,44 @@ label:hover .cover-hover-text {
   position: relative;
 }
 
+/* ── Dust in crevices ────────────────────────────────
+   Dust rings around screw holes */
+.screw-tl::after,
+.screw-tr::after,
+.screw-bl::after,
+.screw-br::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    transparent 40%,
+    rgba(180, 170, 150, 0.06) 55%,
+    rgba(180, 170, 150, 0.03) 70%,
+    transparent 85%
+  );
+  pointer-events: none;
+}
+
+/* Dust in panel corners — baked into box-shadow to avoid
+   z-index / stacking issues with ::after overlays */
+.panel {
+  position: relative;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.5),
+    inset 1px 0 0 rgba(255, 255, 255, 0.04),
+    inset -1px 0 0 rgba(0, 0, 0, 0.3),
+    inset 12px 12px 20px rgba(180, 170, 150, 0.02),
+    inset -12px -12px 20px rgba(180, 170, 150, 0.015),
+    0 4px 20px rgba(0, 0, 0, 0.7),
+    0 1px 3px rgba(0, 0, 0, 0.5);
+}
+.editor-panel {
+  position: relative;
+}
+
 /* ── Chassis edge wear ───────────────────────────────
    Lighter spots at corners simulating paint wear */
 .mpc-chassis::after {
@@ -987,6 +1055,36 @@ label:hover .cover-hover-text {
     radial-gradient(ellipse at 100% 100%, rgba(255,255,255,0.01) 0%, transparent 12%);
   pointer-events: none;
   z-index: 0;
+}
+
+/* ── Decorative stickers ─────────────────────────────
+   Worn, faded stickers on the chassis */
+.chassis-sticker {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  font-family: var(--font-mono);
+  font-size: 0.4rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(40, 35, 25, 0.8);
+  background: rgba(235, 225, 200, 0.55);
+  border: 1px solid rgba(180, 170, 140, 0.3);
+  border-radius: 2px;
+  padding: 2px 6px;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.1);
+  line-height: 1.4;
+}
+
+.chassis-sticker-heart {
+  font-size: 0.55rem;
+  padding: 1px 4px;
+  color: rgba(160, 50, 50, 0.7);
+  background: rgba(240, 220, 220, 0.45);
+  border-color: rgba(200, 160, 160, 0.25);
 }
 
 /* ── Panel seam grooves ──────────────────────────────

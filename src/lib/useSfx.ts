@@ -3,6 +3,7 @@ let ctx: AudioContext | null = null;
 function getCtx(): AudioContext | null {
   if (typeof AudioContext === 'undefined') return null;
   if (!ctx) ctx = new AudioContext();
+  if (ctx.state === 'suspended') ctx.resume();
   return ctx;
 }
 

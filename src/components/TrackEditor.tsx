@@ -32,9 +32,6 @@ const PROGRAM_FIELDS: Array<{
   { key: 'artist',      label: 'Artist',      placeholder: 'Artist name' },
   { key: 'album',       label: 'Album',       placeholder: 'Album title' },
   { key: 'albumArtist', label: 'Alb. Artist', placeholder: 'Album artist' },
-  { key: 'trackNumber', label: 'Track #',     placeholder: '1' },
-  { key: 'discNumber',  label: 'Disc #',      placeholder: '1' },
-  { key: 'year',        label: 'Year',        placeholder: '2026' },
   { key: 'genre',       label: 'Genre',       placeholder: 'Genre' },
   { key: 'comment',     label: 'Comment',     placeholder: 'Notes', textarea: true },
 ];
@@ -389,6 +386,54 @@ function ProgramMode({
           </div>
         );
       })}
+
+      {/* Track # / Disc # / Year — compact row */}
+      <div className="grid grid-cols-3 gap-2">
+        {([
+          { key: 'trackNumber' as const, label: 'Track #', placeholder: '1' },
+          { key: 'discNumber' as const, label: 'Disc #', placeholder: '1' },
+          { key: 'year' as const, label: 'Year', placeholder: '2026' },
+        ] as const).map((field) => {
+          const value = effective[field.key] as string;
+          return (
+            <div key={field.key} className="min-w-0">
+              <div className="flex items-center justify-between" style={{ marginBottom: '2px' }}>
+                <label htmlFor={`prog-${field.key}`} className="faceplate-label">
+                  {field.label}
+                </label>
+                {hasOverride(field.key) && (
+                  <button
+                    type="button"
+                    onClick={() => onClearField(field.key)}
+                    style={{
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '0.44rem',
+                      fontWeight: 700,
+                      letterSpacing: '0.12em',
+                      textTransform: 'uppercase',
+                      color: '#c4a44a',
+                      background: 'none',
+                      border: 'none',
+                      cursor: 'pointer',
+                      padding: 0,
+                    }}
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+              <input
+                id={`prog-${field.key}`}
+                value={value}
+                onChange={(e) => onTextChange(field.key, e.target.value)}
+                placeholder={field.placeholder}
+                className="recessed-input w-full"
+                style={{ padding: '5px 8px' }}
+              />
+            </div>
+          );
+        })}
+      </div>
 
       {/* Reset track */}
       <button
