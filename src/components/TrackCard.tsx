@@ -21,14 +21,13 @@ export function TrackCard({ track, index, isSelected, onSelect }: TrackCardProps
     .join(' ');
 
   const title = track.effective.title || track.original.fileName.replace(/\.mp3$/i, '');
-  const artist = track.effective.artist || '';
-  const album = track.effective.album || '';
+  const artist = track.effective.artist;
 
   return (
     <button type="button" className={padClass} onClick={onSelect}>
       <span className="pad-number">{String(index + 1).padStart(2, '0')}</span>
 
-      {/* Status LED — top right */}
+      {/* Status LED */}
       <span style={{ position: 'absolute', top: '7px', right: '8px' }}>
         {hasError ? (
           <span className="led led-red" />
@@ -41,44 +40,13 @@ export function TrackCard({ track, index, isSelected, onSelect }: TrackCardProps
         )}
       </span>
 
-      {/* Circular cover art */}
-      {track.effective.coverArt ? (
-        <img
-          src={track.effective.coverArt.previewUrl}
-          alt={title}
-          className="art-vinyl object-cover flex-shrink-0"
-          style={{ width: '42%', aspectRatio: '1' }}
-        />
-      ) : (
-        <div
-          className="art-vinyl flex-shrink-0 flex items-center justify-center"
-          style={{
-            width: '42%',
-            aspectRatio: '1',
-            background: isSelected ? '#141408' : '#141416',
-          }}
-        >
-          <span
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '0.45rem',
-              letterSpacing: '0.1em',
-              textTransform: 'uppercase',
-              color: isSelected ? '#4a3a10' : '#2a2a2e',
-            }}
-          >
-            NO ART
-          </span>
-        </div>
-      )}
-
       {/* Track info */}
-      <div style={{ width: '100%', textAlign: 'center', overflow: 'hidden' }}>
+      <div style={{ width: '100%', textAlign: 'center', overflow: 'hidden', padding: '0 6px' }}>
         <p
           style={{
             fontFamily: 'var(--font-sans)',
             fontWeight: 600,
-            fontSize: 'clamp(0.6rem, 1.2vw, 0.78rem)',
+            fontSize: 'clamp(0.55rem, 1.1vw, 0.72rem)',
             color: isSelected ? '#e8d8a0' : '#c8c4b8',
             whiteSpace: 'nowrap',
             overflow: 'hidden',
@@ -89,11 +57,11 @@ export function TrackCard({ track, index, isSelected, onSelect }: TrackCardProps
         >
           {title}
         </p>
-        {(artist || album) && (
+        {artist && (
           <p
             style={{
               fontFamily: 'var(--font-mono)',
-              fontSize: 'clamp(0.48rem, 0.9vw, 0.6rem)',
+              fontSize: 'clamp(0.42rem, 0.8vw, 0.54rem)',
               color: isSelected ? '#9a8840' : '#5a5850',
               whiteSpace: 'nowrap',
               overflow: 'hidden',
@@ -102,7 +70,7 @@ export function TrackCard({ track, index, isSelected, onSelect }: TrackCardProps
               marginTop: '2px',
             }}
           >
-            {[artist, album].filter(Boolean).join(' · ')}
+            {artist}
           </p>
         )}
       </div>
