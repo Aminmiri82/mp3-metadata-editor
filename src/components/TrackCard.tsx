@@ -19,55 +19,78 @@ export function TrackCard({
 }: TrackCardProps) {
   const [expanded, setExpanded] = useState(false);
 
+  const hasWarning = track.status.parseWarning;
+  const hasError = !!track.status.exportError;
+  const statusBarColor = hasError ? '#e8734a' : hasWarning ? '#c4a44a' : '#2e2e34';
+
   return (
-    <article className="rounded-[2rem] border border-[color:var(--color-stroke)] bg-white/85 p-5 shadow-[0_14px_40px_rgba(40,29,16,0.05)]">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+    <article
+      className="rack-unit relative"
+      style={{
+        borderLeft: `3px solid ${statusBarColor}`,
+      }}
+    >
+      {/* Screw corner dots */}
+      <span className="screw-tl" />
+      <span className="screw-tr" />
+
+      <div className="flex flex-col gap-4 p-4 pl-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center gap-4">
           {track.effective.coverArt ? (
             <img
               src={track.effective.coverArt.previewUrl}
               alt={`${track.effective.album || track.effective.title} cover`}
-              className="h-20 w-20 rounded-[1.25rem] object-cover shadow-sm"
+              className="art-vinyl flex-shrink-0 object-cover"
+              style={{ width: '64px', height: '64px' }}
             />
           ) : (
-            <div className="flex h-20 w-20 items-center justify-center rounded-[1.25rem] bg-[color:var(--color-sand)] text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
-              No cover
+            <div
+              className="art-vinyl flex flex-shrink-0 items-center justify-center"
+              style={{ width: '64px', height: '64px', background: '#0e0e12' }}
+            >
+              <span className="faceplate-label" style={{ color: '#3a3830', fontSize: '0.5rem' }}>NO ART</span>
             </div>
           )}
 
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--color-clay)]">
+          <div className="min-w-0">
+            <p className="faceplate-label truncate" style={{ color: '#c4a44a' }}>
               {track.original.fileName}
             </p>
-            <h3 className="mt-2 text-xl font-semibold text-[color:var(--color-ink)]">
+            <h3 className="mt-1 truncate font-['DM_Sans'] text-base font-bold text-[#e8e4d8]">
               {track.effective.title || 'Untitled track'}
             </h3>
-            <p className="mt-1 text-sm text-slate-600">
+            <p className="mt-0.5 font-['Space_Mono'] text-[0.7rem] text-[#5a5850]">
               {track.effective.artist || 'Unknown artist'} · {track.effective.album || 'No album'}
             </p>
-            <p className="mt-1 text-xs uppercase tracking-[0.16em] text-slate-400">
-              Track {track.effective.trackNumber || '—'}
+            <p className="mt-0.5 faceplate-label">
+              TRK {track.effective.trackNumber || '--'}
             </p>
           </div>
         </div>
 
         <div className="flex flex-col items-start gap-2 lg:items-end">
-          {track.status.parseWarning && (
-            <p className="rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-900">
-              Parsed with fallback values
-            </p>
+          {hasWarning && (
+            <div className="flex items-center gap-1.5">
+              <span className="led led-amber" />
+              <span className="font-['Space_Mono'] text-[0.6rem] uppercase tracking-wider text-[#c4a44a]">
+                fallback values
+              </span>
+            </div>
           )}
-          {track.status.exportError && (
-            <p className="rounded-full bg-rose-50 px-3 py-1 text-xs font-medium text-rose-900">
-              {track.status.exportError}
-            </p>
+          {hasError && (
+            <div className="flex items-center gap-1.5">
+              <span className="led led-red" />
+              <span className="font-['Space_Mono'] text-[0.6rem] uppercase tracking-wider text-[#e8734a]">
+                {track.status.exportError}
+              </span>
+            </div>
           )}
           <button
             type="button"
             onClick={() => setExpanded((value) => !value)}
-            className="rounded-full bg-[color:var(--color-ink)] px-4 py-2 text-sm font-semibold text-white"
+            className="rubber-pad bg-[#2a2a30] px-4 py-2 font-['DM_Sans'] text-xs font-bold uppercase tracking-wider text-[#9a9890]"
           >
-            {expanded ? 'Collapse' : 'Expand'}
+            {expanded ? '▲ Collapse' : '▼ Expand'}
           </button>
         </div>
       </div>

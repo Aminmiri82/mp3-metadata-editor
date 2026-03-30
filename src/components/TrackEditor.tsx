@@ -39,25 +39,34 @@ export function TrackEditor({
   onResetTrack
 }: TrackEditorProps) {
   return (
-    <div className="mt-5 rounded-[1.5rem] border border-[color:var(--color-stroke)] bg-white/80 p-5">
-      <div className="grid gap-4 md:grid-cols-2">
+    <div
+      className="mt-0 border-t border-[#1a1a1e] p-4"
+      style={{
+        background: '#141418',
+        boxShadow: 'inset 0 4px 12px rgba(0,0,0,0.6)',
+      }}
+    >
+      <div className="grid gap-3 md:grid-cols-2">
         {FIELD_CONFIG.map((field) => (
           <div key={field.key} className={field.type === 'textarea' ? 'md:col-span-2' : ''}>
-            <div className="mb-2 flex items-center justify-between">
-              <label htmlFor={`track-field-${field.key}`} className="text-sm font-medium text-slate-700">
+            <div className="mb-1.5 flex items-center justify-between">
+              <label
+                htmlFor={`track-field-${field.key}`}
+                className="faceplate-label"
+              >
                 {field.label}
               </label>
               {hasOverride(overrides, field.key) ? (
                 <button
                   type="button"
                   onClick={() => onClearField(field.key)}
-                  className="text-xs font-semibold uppercase tracking-[0.16em] text-[color:var(--color-clay)]"
+                  className="font-['Space_Mono'] text-[0.55rem] font-bold uppercase tracking-wider text-[#c4a44a] hover:text-[#e8c46a]"
                 >
-                  Clear Override
+                  ✕ Clear Override
                 </button>
               ) : (
-                <span className="text-[11px] uppercase tracking-[0.16em] text-slate-400">
-                  Using merged value
+                <span className="font-['Space_Mono'] text-[0.55rem] uppercase tracking-wider text-[#3a3830]">
+                  merged
                 </span>
               )}
             </div>
@@ -68,8 +77,9 @@ export function TrackEditor({
                 value={effective[field.key]}
                 onChange={(event) => onTextChange(field.key, event.target.value)}
                 placeholder={field.placeholder}
-                rows={4}
-                className="w-full rounded-2xl border border-[color:var(--color-stroke)] bg-white px-4 py-3 text-sm outline-none transition focus:border-[color:var(--color-clay)] focus:ring-2 focus:ring-[rgba(201,108,59,0.18)]"
+                rows={3}
+                className="recessed-input w-full px-3 py-2"
+                style={{ resize: 'vertical' }}
               />
             ) : (
               <input
@@ -78,38 +88,50 @@ export function TrackEditor({
                 value={effective[field.key]}
                 onChange={(event) => onTextChange(field.key, event.target.value)}
                 placeholder={field.placeholder}
-                className="w-full rounded-2xl border border-[color:var(--color-stroke)] bg-white px-4 py-3 text-sm outline-none transition focus:border-[color:var(--color-clay)] focus:ring-2 focus:ring-[rgba(201,108,59,0.18)]"
+                className="recessed-input w-full px-3 py-2"
               />
             )}
           </div>
         ))}
       </div>
 
-      <div className="mt-5 rounded-[1.5rem] border border-dashed border-[color:var(--color-stroke)] bg-[color:var(--color-paper)] p-4">
+      {/* Cover art bay */}
+      <div
+        className="mt-4 rounded p-4"
+        style={{
+          background: '#0e0e12',
+          border: '1px dashed #2a2a2e',
+          boxShadow: 'inset 0 2px 8px rgba(0,0,0,0.7)',
+        }}
+      >
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-4">
             {effective.coverArt ? (
               <img
                 src={effective.coverArt.previewUrl}
                 alt="Track cover"
-                className="h-24 w-24 rounded-2xl object-cover shadow-sm"
+                className="art-vinyl object-cover"
+                style={{ width: '80px', height: '80px' }}
               />
             ) : (
-              <div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-[color:var(--color-sand)] text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
-                No cover
+              <div
+                className="art-vinyl flex items-center justify-center"
+                style={{ width: '80px', height: '80px', background: '#141418' }}
+              >
+                <span className="faceplate-label" style={{ color: '#3a3830', fontSize: '0.5rem' }}>NO ART</span>
               </div>
             )}
             <div>
-              <p className="text-sm font-medium text-slate-700">Track cover art</p>
-              <p className="mt-1 text-xs text-slate-500">
-                Replace the cover for this track only, or clear the override to inherit the batch default.
+              <p className="faceplate-label" style={{ color: '#7ab8d4' }}>Track cover art</p>
+              <p className="mt-1 font-['Space_Mono'] text-[0.65rem] text-[#4a4840]">
+                Override per-track or inherit batch default.
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <label className="cursor-pointer rounded-full bg-[color:var(--color-ink)] px-4 py-2 text-sm font-semibold text-white">
-              Replace Cover
+            <label className="rubber-pad cursor-pointer bg-[#1a1e2e] px-3 py-1.5 font-['DM_Sans'] text-xs font-bold text-[#7ab8d4]">
+              Load Cover
               <input
                 type="file"
                 accept="image/png,image/jpeg,image/webp,image/gif"
@@ -121,15 +143,15 @@ export function TrackEditor({
               <button
                 type="button"
                 onClick={() => onClearField('coverArt')}
-                className="rounded-full border border-[color:var(--color-stroke)] px-4 py-2 text-sm font-medium text-slate-700"
+                className="rubber-pad bg-[#2a2a2e] px-3 py-1.5 font-['DM_Sans'] text-xs font-semibold text-[#7a7870]"
               >
-                Clear Override
+                Clear
               </button>
             )}
             <button
               type="button"
               onClick={onResetTrack}
-              className="rounded-full border border-[color:var(--color-stroke)] px-4 py-2 text-sm font-medium text-slate-700"
+              className="rubber-pad bg-[#2a1a1a] px-3 py-1.5 font-['DM_Sans'] text-xs font-semibold text-[#7a4a3a]"
             >
               Reset Track
             </button>

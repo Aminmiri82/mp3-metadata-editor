@@ -18,14 +18,21 @@ export function TrackList({
 }: TrackListProps) {
   if (tracks.length === 0) {
     return (
-      <section className="rounded-[2rem] border border-[color:var(--color-stroke)] bg-white/65 p-8 text-center text-sm text-slate-600">
-        No tracks loaded yet. Drop MP3s above to start editing.
+      <section
+        className="rounded p-8 text-center font-['Space_Mono'] text-xs text-[#4a4840]"
+        style={{
+          background: '#141418',
+          border: '1px solid #1e1e22',
+          boxShadow: 'inset 0 2px 8px rgba(0,0,0,0.5)',
+        }}
+      >
+        -- NO TRACKS LOADED · DROP MP3s ABOVE --
       </section>
     );
   }
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-3">
       {tracks.map((track) => (
         <TrackCard
           key={track.id}

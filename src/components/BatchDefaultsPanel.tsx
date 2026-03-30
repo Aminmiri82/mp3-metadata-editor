@@ -31,57 +31,68 @@ export function BatchDefaultsPanel({
   onClearCover
 }: BatchDefaultsPanelProps) {
   return (
-    <section className="rounded-[2rem] border border-[color:var(--color-stroke)] bg-[color:var(--color-paper)]/85 p-6 shadow-[0_14px_55px_rgba(58,44,28,0.06)]">
-      <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
+    <section className="section-panel p-6">
+      {/* Faceplate header */}
+      <div className="mb-5 flex flex-col gap-2 border-b border-[#2a2a2e] pb-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[color:var(--color-clay)]">
-            Session defaults
-          </p>
-          <h2 className="mt-2 text-2xl font-semibold text-[color:var(--color-ink)]">
+          <p className="faceplate-label">Session defaults</p>
+          <h2 className="mt-2 font-['DM_Sans'] text-xl font-bold text-[#e8e4d8]">
             Apply shared album metadata once
           </h2>
         </div>
-        <p className="max-w-xl text-sm text-slate-600">
-          Defaults only affect tracks that do not have a per-song override for that field.
+        <p className="max-w-xs font-['Space_Mono'] text-[0.7rem] leading-5 text-[#5a5850]">
+          Defaults only affect tracks without a per-song override.
         </p>
       </div>
 
-      <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {textFields.map((field) => (
-          <label key={field.key} className="flex flex-col gap-2">
-            <span className="text-sm font-medium text-slate-700">{field.label}</span>
+          <label key={field.key} className="flex flex-col gap-1.5">
+            <span className="faceplate-label">{field.label}</span>
             <input
               value={(defaults[field.key] as string | undefined) ?? ''}
               onChange={(event) =>
                 onTextChange(field.key, event.target.value.trim() === '' ? undefined : event.target.value)
               }
               placeholder={field.placeholder}
-              className="rounded-2xl border border-[color:var(--color-stroke)] bg-white px-4 py-3 text-sm outline-none transition focus:border-[color:var(--color-clay)] focus:ring-2 focus:ring-[rgba(201,108,59,0.18)]"
+              className="recessed-input w-full px-3 py-2.5"
             />
           </label>
         ))}
 
-        <div className="flex flex-col gap-3 rounded-[1.5rem] border border-dashed border-[color:var(--color-stroke)] bg-white/75 p-4">
-          <div>
-            <p className="text-sm font-medium text-slate-700">Album cover</p>
-            <p className="mt-1 text-xs text-slate-500">
-              JPG, PNG, WebP, or GIF. Applies to tracks without a custom cover.
-            </p>
-          </div>
+        {/* Cover art bay */}
+        <div
+          className="flex flex-col gap-3 rounded p-4"
+          style={{
+            background: '#141418',
+            border: '1px solid #0e0e12',
+            boxShadow: 'inset 0 2px 8px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(255,255,255,0.03)',
+          }}
+        >
+          <p className="faceplate-label">Album cover</p>
+          <p className="font-['Space_Mono'] text-[0.65rem] text-[#4a4840]">
+            JPG · PNG · WebP · GIF
+          </p>
           {defaults.coverArt ? (
             <img
               src={defaults.coverArt.previewUrl}
               alt="Default album cover"
-              className="h-28 w-28 rounded-2xl object-cover shadow-sm"
+              className="art-vinyl object-cover"
+              style={{ width: '88px', height: '88px' }}
             />
           ) : (
-            <div className="flex h-28 w-28 items-center justify-center rounded-2xl bg-[color:var(--color-sand)] text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
-              No cover
+            <div
+              className="art-vinyl flex items-center justify-center"
+              style={{ width: '88px', height: '88px', background: '#0e0e12' }}
+            >
+              <span className="faceplate-label" style={{ color: '#3a3830', fontSize: '0.5rem' }}>NO ART</span>
             </div>
           )}
           <div className="flex flex-wrap gap-2">
-            <label className="cursor-pointer rounded-full bg-[color:var(--color-clay)] px-4 py-2 text-sm font-medium text-white">
-              Choose Cover
+            <label
+              className="rubber-pad cursor-pointer bg-[#1a2a1e] px-3 py-1.5 font-['DM_Sans'] text-xs font-semibold text-[#4a8a6a]"
+            >
+              Load Cover
               <input
                 type="file"
                 accept="image/png,image/jpeg,image/webp,image/gif"
@@ -92,12 +103,14 @@ export function BatchDefaultsPanel({
             <button
               type="button"
               onClick={onClearCover}
-              className="rounded-full border border-[color:var(--color-stroke)] px-4 py-2 text-sm font-medium text-slate-700"
+              className="rubber-pad bg-[#2a2a2e] px-3 py-1.5 font-['DM_Sans'] text-xs font-semibold text-[#7a7870]"
             >
-              Clear Cover
+              Clear
             </button>
           </div>
-          <p className="text-xs text-slate-500">{coverName || 'No default cover selected.'}</p>
+          <p className="font-['Space_Mono'] text-[0.6rem] text-[#3a3830] truncate">
+            {coverName || '-- no file --'}
+          </p>
         </div>
       </div>
     </section>
