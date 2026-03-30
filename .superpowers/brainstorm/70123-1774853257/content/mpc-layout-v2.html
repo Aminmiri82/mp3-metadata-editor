@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MPC Layout v2</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0a0a0c;
+    color: #e8e4d8;
+    font-family: 'DM Sans', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 40px 20px;
+  }
+
+  h1 {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: #7a7870;
+    margin-bottom: 24px;
+  }
+
+  .mpc-chassis {
+    width: 100%;
+    max-width: 1100px;
+    background: #1e1e22;
+    border-radius: 16px;
+    padding: 28px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr;
+    gap: 20px;
+    position: relative;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.08),
+      inset 0 -2px 0 rgba(0,0,0,0.6),
+      0 20px 60px rgba(0,0,0,0.8),
+      0 4px 12px rgba(0,0,0,0.6);
+  }
+
+  .mpc-chassis::before,
+  .mpc-chassis::after {
+    content: '';
+    position: absolute;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: #141418;
+    border: 1px solid #0a0a0e;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.8), 0 1px 0 rgba(255,255,255,0.05);
+    z-index: 10;
+  }
+  .mpc-chassis::before { top: 14px; left: 14px; }
+  .mpc-chassis::after  { top: 14px; right: 14px; }
+
+  .quadrant {
+    border-radius: 8px;
+    padding: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ── TOP LEFT ─── */
+  .q-tl {
+    background: #242428;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.06),
+      inset 0 -1px 0 rgba(0,0,0,0.4),
+      0 3px 14px rgba(0,0,0,0.5);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .brand-area {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .knob {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #3a3a40, #1a1a1e);
+    border: 2px solid #0e0e12;
+    box-shadow: inset 0 2px 4px rgba(255,255,255,0.06), 0 2px 8px rgba(0,0,0,0.7);
+    flex-shrink: 0;
+  }
+
+  .brand-text .sub {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.5rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #7a7870;
+  }
+  .brand-text .title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #e8e4d8;
+    margin-top: 2px;
+    line-height: 1.2;
+  }
+
+  .lcd-mini {
+    background: #0d1f2d;
+    border-radius: 4px;
+    padding: 10px 14px;
+    border: 1px solid #0a1520;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.7);
+    position: relative;
+    overflow: hidden;
+  }
+  .lcd-mini::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.06) 2px, rgba(0,0,0,0.06) 4px);
+    pointer-events: none;
+  }
+  .lcd-mini p {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.58rem;
+    color: #7ab8d4;
+    text-shadow: 0 0 6px rgba(122,184,212,0.6);
+    position: relative; z-index: 1;
+    line-height: 1.7;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 16px;
+    border-radius: 5px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.1),
+      inset 0 -2px 0 rgba(0,0,0,0.4),
+      0 3px 8px rgba(0,0,0,0.5);
+  }
+  .btn-clear  { background: #2e2e34; color: #9a9890; }
+  .btn-export { background: #1e3828; color: #4a8a6a; }
+
+  .led {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: inline-block;
+  }
+  .led-dim   { background: #2a2a2e; box-shadow: inset 0 1px 2px rgba(0,0,0,0.6); }
+  .led-green { background: #4a8a6a; box-shadow: 0 0 5px #4a8a6a, 0 0 10px rgba(74,138,106,0.3); }
+  .led-amber { background: #c4a44a; box-shadow: 0 0 5px #c4a44a, 0 0 10px rgba(196,164,74,0.4); }
+  .led-cyan  { background: #7ab8d4; box-shadow: 0 0 5px #7ab8d4, 0 0 10px rgba(122,184,212,0.4); }
+  .led-red   { background: #e8734a; box-shadow: 0 0 5px #e8734a, 0 0 10px rgba(232,115,74,0.4); }
+
+  /* ── TOP RIGHT: LCD display ─── */
+  .q-tr {
+    background: #0d1f2d;
+    border: 1px solid #0a1520;
+    box-shadow:
+      inset 0 2px 8px rgba(0,0,0,0.8),
+      inset 0 0 20px rgba(0,20,40,0.6),
+      0 0 0 2px #1a2530,
+      0 0 0 3px #0a0f14;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .q-tr::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.06) 2px, rgba(0,0,0,0.06) 4px);
+    pointer-events: none;
+    border-radius: 8px;
+  }
+
+  .lcd-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.5rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: #c4a44a;
+    text-shadow: 0 0 6px rgba(196,164,74,0.5);
+    position: relative; z-index: 1;
+  }
+
+  .lcd-track-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #7ab8d4;
+    text-shadow: 0 0 8px rgba(122,184,212,0.7);
+    position: relative; z-index: 1;
+    line-height: 1.2;
+  }
+
+  .lcd-body {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    flex: 1;
+    position: relative; z-index: 1;
+  }
+
+  /* BIG cover art */
+  .art-circle-big {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: #0a1520;
+    border: 3px solid #1a3040;
+    box-shadow:
+      inset 0 3px 10px rgba(0,0,0,0.8),
+      0 0 0 2px #0e0e12,
+      0 0 0 4px #1e2e3a,
+      0 0 0 5px #0a0f14,
+      0 4px 16px rgba(0,0,0,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .art-circle-big span {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.5rem;
+    color: #2a4a5a;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .lcd-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 12px;
+    flex: 1;
+  }
+  .lcd-field .key {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.48rem;
+    color: #4a7a8a;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    display: block;
+  }
+  .lcd-field .val {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem;
+    color: #7ab8d4;
+    text-shadow: 0 0 4px rgba(122,184,212,0.5);
+    display: block;
+    margin-top: 1px;
+  }
+
+  /* ── BOTTOM LEFT: Pad Grid ─── */
+  .q-bl {
+    background: #1a1a1e;
+    box-shadow: inset 0 2px 8px rgba(0,0,0,0.5), 0 3px 14px rgba(0,0,0,0.5);
+    padding: 14px;
+  }
+
+  .pad-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: 8px;
+    width: 100%;
+    height: 100%;
+  }
+
+  .pad {
+    background: #222226;
+    border-radius: 6px;
+    border: 1px solid #2e2e34;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.08),
+      inset 0 -3px 0 rgba(0,0,0,0.5),
+      0 4px 10px rgba(0,0,0,0.6);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    position: relative;
+    min-width: 0; /* prevent blowout */
+    min-height: 0;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .pad.selected {
+    background: #1e1e14;
+    border-color: #c4a44a;
+    box-shadow:
+      inset 0 3px 8px rgba(0,0,0,0.6),
+      0 0 0 1px #c4a44a,
+      0 0 12px rgba(196,164,74,0.3);
+  }
+
+  .pad.empty {
+    background: #19191c;
+    border-color: #222226;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.6);
+    cursor: default;
+  }
+
+  .pad .num {
+    position: absolute;
+    top: 5px; left: 7px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.5rem;
+    font-weight: 700;
+    color: #3a3a3e;
+    letter-spacing: 0.08em;
+    line-height: 1;
+  }
+  .pad.selected .num { color: #c4a44a; }
+
+  .pad .status-led {
+    position: absolute;
+    top: 6px; right: 7px;
+  }
+
+  .pad .track-name {
+    font-family: 'DM Sans', sans-serif;
+    font-size: clamp(0.42rem, 1vw, 0.58rem);
+    font-weight: 600;
+    color: #b8b4a8;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 88%;
+    padding: 0 4px;
+  }
+  .pad.selected .track-name { color: #e8d8a0; text-shadow: 0 0 8px rgba(196,164,74,0.3); }
+
+  .pad .track-sub {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(0.35rem, 0.8vw, 0.46rem);
+    color: #5a5850;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 88%;
+    padding: 0 4px;
+    text-align: center;
+  }
+
+  .empty-circle {
+    width: 30%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #141416;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.6);
+    flex-shrink: 0;
+  }
+
+  .empty-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.38rem;
+    color: #2a2a2e;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* ── BOTTOM RIGHT: Editor ─── */
+  .q-br {
+    background: #1c1c20;
+    border: 1px solid #2a2a2e;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 6px 24px rgba(0,0,0,0.6);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .mode-toggle {
+    display: flex;
+    gap: 6px;
+  }
+
+  .mode-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 8px;
+    border-radius: 6px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border: 1px solid #2e2e34;
+    cursor: pointer;
+  }
+
+  .mode-btn.active {
+    background: #1e1e14;
+    border-color: #c4a44a;
+    color: #c4a44a;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.4), 0 0 12px rgba(196,164,74,0.15);
+  }
+
+  .mode-btn.inactive {
+    background: #1a1a1e;
+    border-color: #2a2a2e;
+    color: #4a4840;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.04),
+      inset 0 -2px 0 rgba(0,0,0,0.3),
+      0 3px 8px rgba(0,0,0,0.4);
+  }
+
+  /* Fields with LED indicators */
+  .editor-fields {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    overflow-y: auto;
+  }
+
+  .field-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .field-led {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  .field-row label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.48rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #7a7870;
+    width: 64px;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+
+  .field-row input {
+    flex: 1;
+    min-width: 0;
+    background: #141418;
+    border: 1px solid #0e0e12;
+    border-radius: 3px;
+    color: #e8e4d8;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    padding: 6px 9px;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.6), 0 1px 0 rgba(255,255,255,0.03);
+    outline: none;
+  }
+  .field-row input::placeholder { color: #3a3830; }
+  .field-row input.filled {
+    border-color: rgba(122,184,212,0.2);
+  }
+
+  .description {
+    margin-top: 28px;
+    max-width: 700px;
+    text-align: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    color: #5a5850;
+    line-height: 1.8;
+  }
+  .note {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    color: #e8734a;
+    text-shadow: 0 0 6px rgba(232,115,74,0.3);
+    margin-top: 8px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<h1>MPC Layout v2 — Updated</h1>
+
+<div class="mpc-chassis">
+
+  <!-- TOP LEFT -->
+  <div class="quadrant q-tl">
+    <div class="brand-area">
+      <div class="knob"></div>
+      <div class="brand-text">
+        <div class="sub">Yara's</div>
+        <div class="title">MP3 Metadata Editor</div>
+      </div>
+    </div>
+    <div class="lcd-mini">
+      <p>Drop MP3s onto the pads → tap to edit.<br>Set session defaults, then export a zip.</p>
+    </div>
+    <div class="action-buttons">
+      <button class="btn btn-clear"><span class="led led-dim"></span> Clear Batch</button>
+      <button class="btn btn-export"><span class="led led-green"></span> Export Zip</button>
+    </div>
+  </div>
+
+  <!-- TOP RIGHT: LCD with BIG cover art -->
+  <div class="quadrant q-tr">
+    <div class="lcd-label">Now Viewing</div>
+    <div class="lcd-track-title">Midnight Drive</div>
+    <div class="lcd-body">
+      <div class="art-circle-big"><span>No Art</span></div>
+      <div class="lcd-fields">
+        <div class="lcd-field"><span class="key">Artist</span><span class="val">Yara</span></div>
+        <div class="lcd-field"><span class="key">Album</span><span class="val">Night Sessions</span></div>
+        <div class="lcd-field"><span class="key">Year</span><span class="val">2026</span></div>
+        <div class="lcd-field"><span class="key">Genre</span><span class="val">Electronic</span></div>
+        <div class="lcd-field"><span class="key">Track #</span><span class="val">03 / 12</span></div>
+        <div class="lcd-field"><span class="key">Disc</span><span class="val">1</span></div>
+        <div class="lcd-field"><span class="key">Album Artist</span><span class="val">Yara</span></div>
+        <div class="lcd-field"><span class="key">Comment</span><span class="val">—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM LEFT: Pad Grid — fixed equal columns -->
+  <div class="quadrant q-bl">
+    <div class="pad-grid">
+      <div class="pad selected">
+        <span class="num">01</span><span class="status-led"><span class="led led-green"></span></span>
+        <span class="track-name">Midnight Drive</span><span class="track-sub">Yara</span>
+      </div>
+      <div class="pad">
+        <span class="num">02</span><span class="status-led"><span class="led led-dim"></span></span>
+        <span class="track-name">Slow Burn</span><span class="track-sub">Yara</span>
+      </div>
+      <div class="pad">
+        <span class="num">03</span><span class="status-led"><span class="led led-dim"></span></span>
+        <span class="track-name">Afterglow</span><span class="track-sub">Yara</span>
+      </div>
+      <div class="pad">
+        <span class="num">04</span><span class="status-led"><span class="led led-amber"></span></span>
+        <span class="track-name">Drift</span><span class="track-sub">Yara</span>
+      </div>
+      <div class="pad">
+        <span class="num">05</span><span class="status-led"><span class="led led-dim"></span></span>
+        <span class="track-name">Pulse</span><span class="track-sub">Yara</span>
+      </div>
+      <div class="pad">
+        <span class="num">06</span><span class="status-led"><span class="led led-dim"></span></span>
+        <span class="track-name">Neon Rain</span><span class="track-sub">Yara</span>
+      </div>
+      <div class="pad empty">
+        <span class="num">07</span><span class="status-led"><span class="led led-dim"></span></span>
+        <div class="empty-circle"></div><span class="empty-label">empty</span>
+      </div>
+      <div class="pad empty">
+        <span class="num">08</span><span class="status-led"><span class="led led-dim"></span></span>
+        <div class="empty-circle"></div><span class="empty-label">empty</span>
+      </div>
+      <div class="pad empty">
+        <span class="num">09</span><span class="status-led"><span class="led led-dim"></span></span>
+        <div class="empty-circle"></div><span class="empty-label">empty</span>
+      </div>
+      <div class="pad empty">
+        <span class="num">10</span><span class="status-led"><span class="led led-dim"></span></span>
+        <div class="empty-circle"></div><span class="empty-label">empty</span>
+      </div>
+      <div class="pad empty">
+        <span class="num">11</span><span class="status-led"><span class="led led-dim"></span></span>
+        <div class="empty-circle"></div><span class="empty-label">empty</span>
+      </div>
+      <div class="pad empty">
+        <span class="num">12</span><span class="status-led"><span class="led led-dim"></span></span>
+        <div class="empty-circle"></div><span class="empty-label">empty</span>
+      </div>
+      <div class="pad empty">
+        <span class="num">13</span><span class="status-led"><span class="led led-dim"></span></span>
+        <div class="empty-circle"></div><span class="empty-label">empty</span>
+      </div>
+      <div class="pad empty">
+        <span class="num">14</span><span class="status-led"><span class="led led-dim"></span></span>
+        <div class="empty-circle"></div><span class="empty-label">empty</span>
+      </div>
+      <div class="pad empty">
+        <span class="num">15</span><span class="status-led"><span class="led led-dim"></span></span>
+        <div class="empty-circle"></div><span class="empty-label">empty</span>
+      </div>
+      <div class="pad empty">
+        <span class="num">16</span><span class="status-led"><span class="led led-dim"></span></span>
+        <div class="empty-circle"></div><span class="empty-label">empty</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM RIGHT: Editor with LEDs per field -->
+  <div class="quadrant q-br">
+    <div class="mode-toggle">
+      <div class="mode-btn active"><span class="led led-amber"></span>Track Edit</div>
+      <div class="mode-btn inactive"><span class="led led-dim"></span>Session Defaults</div>
+    </div>
+    <div class="editor-fields">
+      <!-- LED cyan = field has value, LED dim = empty -->
+      <div class="field-row">
+        <span class="field-led"><span class="led led-cyan"></span></span>
+        <label>Title</label>
+        <input class="filled" type="text" value="Midnight Drive">
+      </div>
+      <div class="field-row">
+        <span class="field-led"><span class="led led-cyan"></span></span>
+        <label>Artist</label>
+        <input class="filled" type="text" value="Yara">
+      </div>
+      <div class="field-row">
+        <span class="field-led"><span class="led led-cyan"></span></span>
+        <label>Album</label>
+        <input class="filled" type="text" value="Night Sessions">
+      </div>
+      <div class="field-row">
+        <span class="field-led"><span class="led led-dim"></span></span>
+        <label>Alb. Artist</label>
+        <input type="text" placeholder="Album artist">
+      </div>
+      <div class="field-row">
+        <span class="field-led"><span class="led led-cyan"></span></span>
+        <label>Track #</label>
+        <input class="filled" type="text" value="3">
+      </div>
+      <div class="field-row">
+        <span class="field-led"><span class="led led-dim"></span></span>
+        <label>Disc #</label>
+        <input type="text" placeholder="1">
+      </div>
+      <div class="field-row">
+        <span class="field-led"><span class="led led-cyan"></span></span>
+        <label>Year</label>
+        <input class="filled" type="text" value="2026">
+      </div>
+      <div class="field-row">
+        <span class="field-led"><span class="led led-cyan"></span></span>
+        <label>Genre</label>
+        <input class="filled" type="text" value="Electronic">
+      </div>
+      <div class="field-row">
+        <span class="field-led"><span class="led led-dim"></span></span>
+        <label>Comment</label>
+        <input type="text" placeholder="Notes">
+      </div>
+      <div class="field-row">
+        <span class="field-led"><span class="led led-dim"></span></span>
+        <label>Cover</label>
+        <input type="text" placeholder="— no file —" style="opacity:0.5" disabled>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<p class="description">
+  v2: Bigger cover art in the LCD display · LEDs visible next to every field · Equal pad columns fixed.
+</p>
+<p class="note">Cyan LED = field populated · Dim LED = empty</p>
+
+</body>
+</html>
