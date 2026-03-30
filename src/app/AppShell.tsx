@@ -1,9 +1,7 @@
 import { saveAs } from 'file-saver';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BatchDefaultsPanel } from '../components/BatchDefaultsPanel';
-import { DropzonePanel } from '../components/DropzonePanel';
-import { ExportToolbar } from '../components/ExportToolbar';
 import { InlineNotice } from '../components/InlineNotice';
+import { TrackDisplay } from '../components/TrackDisplay';
 import { TrackEditor } from '../components/TrackEditor';
 import { TrackList } from '../components/TrackList';
 import { fileToArtworkValue, revokeArtworkValue } from '../lib/artwork';
@@ -13,17 +11,27 @@ import {
   buildTrackRecord,
   computeEffectiveFields,
   parseTrackMetadata,
-  recomputeTracks
+  recomputeTracks,
 } from '../lib/metadata';
 import type { BatchDefaults, EditableTagFields, Notice, TrackRecord } from '../lib/types';
 import { SUPPORTED_COVER_MIME_TYPES } from '../lib/types';
 import { validateExport } from '../lib/validation';
 
-function isLikelySafari() {
-  if (typeof navigator === 'undefined') {
-    return false;
-  }
+const EMPTY_EFFECTIVE: EditableTagFields = {
+  title: '',
+  artist: '',
+  album: '',
+  albumArtist: '',
+  year: '',
+  genre: '',
+  comment: '',
+  trackNumber: '',
+  discNumber: '',
+  coverArt: null,
+};
 
+function isLikelySafari() {
+  if (typeof navigator === 'undefined') return false;
   const agent = navigator.userAgent;
   return /Safari/i.test(agent) && !/Chrome|Chromium|Android/i.test(agent);
 }
@@ -36,12 +44,9 @@ export function AppShell() {
   const [notices, setNotices] = useState<Notice[]>([]);
   const [selectedTrackId, setSelectedTrackId] = useState<string | null>(null);
   const [defaultCoverName, setDefaultCoverName] = useState('');
-  const cleanupRef = useRef<{
-    defaults: BatchDefaults;
-    tracks: TrackRecord[];
-  }>({
+  const cleanupRef = useRef<{ defaults: BatchDefaults; tracks: TrackRecord[] }>({
     defaults: {},
-    tracks: []
+    tracks: [],
   });
 
   const safariHint = useMemo(() => isLikelySafari(), []);
@@ -74,39 +79,28 @@ export function AppShell() {
   }
 
   async function handleDropFiles(files: File[]) {
-    if (files.length === 0) {
-      return;
-    }
-
-    const invalidFiles = files.filter((file) => !file.name.toLowerCase().endsWith('.mp3'));
-    const mp3Files = files.filter((file) => file.name.toLowerCase().endsWith('.mp3'));
-
+    if (files.length === 0) return;
+    const invalidFiles = files.filter((f) => !f.name.toLowerCase().endsWith('.mp3'));
+    const mp3Files = files.filter((f) => f.name.toLowerCase().endsWith('.mp3'));
     if (invalidFiles.length > 0) {
       pushNotice({
         tone: 'warning',
-        message: `${invalidFiles.length} file${invalidFiles.length === 1 ? '' : 's'} skipped. Only MP3 files are accepted.`
+        message: `${invalidFiles.length} file${invalidFiles.length === 1 ? '' : 's'} skipped. Only MP3 files are accepted.`,
       });
     }
-
-    if (mp3Files.length === 0) {
-      return;
-    }
-
+    if (mp3Files.length === 0) return;
     setIsParsing(true);
-
     try {
       const parsedTracks = await mapWithConcurrency(mp3Files, 2, async (file) => {
         const original = await parseTrackMetadata(file);
         return buildTrackRecord(file, original, defaults);
       });
-
       setTracks((current) => [...current, ...parsedTracks]);
-
-      const fallbackCount = parsedTracks.filter((track) => track.status.parseWarning).length;
+      const fallbackCount = parsedTracks.filter((t) => t.status.parseWarning).length;
       if (fallbackCount > 0) {
         pushNotice({
           tone: 'warning',
-          message: `${fallbackCount} track${fallbackCount === 1 ? '' : 's'} had unreadable metadata. Fallback values were used instead.`
+          message: `${fallbackCount} track${fallbackCount === 1 ? '' : 's'} had unreadable metadata. Fallback values were used.`,
         });
       }
     } finally {
@@ -118,32 +112,19 @@ export function AppShell() {
     key: Exclude<keyof BatchDefaults, 'coverArt'>,
     value: string | undefined
   ) {
-    replaceDefaults({
-      ...defaults,
-      [key]: value
-    });
+    replaceDefaults({ ...defaults, [key]: value });
   }
 
   async function handleDefaultCoverChange(file: File | null) {
-    if (!file) {
-      return;
-    }
-
+    if (!file) return;
     if (!SUPPORTED_COVER_MIME_TYPES.has(file.type)) {
-      pushNotice({
-        tone: 'error',
-        message: 'Cover art must be JPG, PNG, WebP, or GIF.'
-      });
+      pushNotice({ tone: 'error', message: 'Cover art must be JPG, PNG, WebP, or GIF.' });
       return;
     }
-
     const nextArtwork = await fileToArtworkValue(file);
     revokeArtworkValue(defaults.coverArt ?? null);
     setDefaultCoverName(file.name);
-    replaceDefaults({
-      ...defaults,
-      coverArt: nextArtwork
-    });
+    replaceDefaults({ ...defaults, coverArt: nextArtwork });
   }
 
   function clearDefaultCover() {
@@ -157,14 +138,11 @@ export function AppShell() {
   function updateTrack(trackId: string, updater: (track: TrackRecord) => TrackRecord) {
     setTracks((current) =>
       current.map((track) => {
-        if (track.id !== trackId) {
-          return track;
-        }
-
+        if (track.id !== trackId) return track;
         const updated = updater(track);
         return {
           ...updated,
-          effective: computeEffectiveFields(updated.original, updated.overrides, defaults)
+          effective: computeEffectiveFields(updated.original, updated.overrides, defaults),
         };
       })
     );
@@ -177,14 +155,8 @@ export function AppShell() {
   ) {
     updateTrack(trackId, (track) => ({
       ...track,
-      overrides: {
-        ...track.overrides,
-        [key]: value
-      },
-      status: {
-        ...track.status,
-        exportError: undefined
-      }
+      overrides: { ...track.overrides, [key]: value },
+      status: { ...track.status, exportError: undefined },
     }));
   }
 
@@ -196,64 +168,37 @@ export function AppShell() {
         revokeArtworkValue(maybeArtwork);
       }
       delete nextOverrides[key];
-
       return {
         ...track,
         overrides: nextOverrides,
-        status: {
-          ...track.status,
-          exportError: undefined
-        }
+        status: { ...track.status, exportError: undefined },
       };
     });
   }
 
   async function handleTrackCoverChange(trackId: string, file: File | null) {
-    if (!file) {
-      return;
-    }
-
+    if (!file) return;
     if (!SUPPORTED_COVER_MIME_TYPES.has(file.type)) {
-      pushNotice({
-        tone: 'error',
-        message: 'Cover art must be JPG, PNG, WebP, or GIF.'
-      });
+      pushNotice({ tone: 'error', message: 'Cover art must be JPG, PNG, WebP, or GIF.' });
       return;
     }
-
     const artwork = await fileToArtworkValue(file);
-
     updateTrack(trackId, (track) => {
       const previous = track.overrides.coverArt;
-      if (previous) {
-        revokeArtworkValue(previous);
-      }
-
-      return {
-        ...track,
-        overrides: {
-          ...track.overrides,
-          coverArt: artwork
-        }
-      };
+      if (previous) revokeArtworkValue(previous);
+      return { ...track, overrides: { ...track.overrides, coverArt: artwork } };
     });
   }
 
   function handleResetTrack(trackId: string) {
     updateTrack(trackId, (track) => {
       Object.values(track.overrides).forEach((value) => {
-        if (value && typeof value === 'object' && 'previewUrl' in value) {
-          revokeArtworkValue(value);
-        }
+        if (value && typeof value === 'object' && 'previewUrl' in value) revokeArtworkValue(value);
       });
-
       return {
         ...track,
         overrides: {},
-        status: {
-          ...track.status,
-          exportError: undefined
-        }
+        status: { ...track.status, exportError: undefined },
       };
     });
   }
@@ -263,12 +208,9 @@ export function AppShell() {
     tracks.forEach((track) => {
       revokeArtworkValue(track.original.coverArt);
       Object.values(track.overrides).forEach((value) => {
-        if (value && typeof value === 'object' && 'previewUrl' in value) {
-          revokeArtworkValue(value);
-        }
+        if (value && typeof value === 'object' && 'previewUrl' in value) revokeArtworkValue(value);
       });
     });
-
     setDefaults({});
     setDefaultCoverName('');
     setTracks([]);
@@ -282,115 +224,155 @@ export function AppShell() {
       setNotices(validationErrors.map((message) => ({ tone: 'error' as const, message })));
       return;
     }
-
     setIsExporting(true);
     setNotices([]);
-
     try {
       const result = await exportTracksToZip(tracks);
       saveAs(result.blob, result.fileName);
-
       const nextNotices: Notice[] = [
         {
           tone: 'success',
-          message: `Exported ${result.trackCount} track${result.trackCount === 1 ? '' : 's'} to ${result.fileName}.`
-        }
+          message: `Exported ${result.trackCount} track${result.trackCount === 1 ? '' : 's'} to ${result.fileName}.`,
+        },
       ];
-
       if (safariHint) {
         nextNotices.push({
           tone: 'info',
-          message: 'Safari may open the zip in a new tab. If it does, save the opened file with Cmd+S.'
+          message: 'Safari may open the zip in a new tab. Save with Cmd+S.',
         });
       }
-
       setNotices(nextNotices);
       setTracks((current) =>
         current.map((track) => ({
           ...track,
-          status: {
-            ...track.status,
-            exportError: undefined
-          }
+          status: { ...track.status, exportError: undefined },
         }))
       );
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Export failed.';
       pushNotice({
         tone: 'error',
-        message
+        message: error instanceof Error ? error.message : 'Export failed.',
       });
     } finally {
       setIsExporting(false);
     }
   }
 
-  const selectedTrack = tracks.find((t) => t.id === selectedTrackId) ?? null;
-
   function handleSelectTrack(trackId: string) {
     setSelectedTrackId((current) => (current === trackId ? null : trackId));
   }
 
+  const selectedTrack = tracks.find((t) => t.id === selectedTrackId) ?? null;
+
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="space-y-5">
-        <ExportToolbar
-          trackCount={tracks.length}
-          isExporting={isExporting}
-          onClearBatch={handleClearBatch}
-          onExport={handleExport}
-        />
+    <div className="mpc-chassis">
+      {/* Corner screws */}
+      <div className="screw-tl" />
+      <div className="screw-tr" />
+      <div className="screw-bl" />
+      <div className="screw-br" />
 
-        <BatchDefaultsPanel
-          defaults={defaults}
-          coverName={defaultCoverName}
-          onTextChange={handleDefaultTextChange}
-          onCoverChange={handleDefaultCoverChange}
-          onClearCover={clearDefaultCover}
-        />
-
-        {tracks.length === 0 && (
-          <DropzonePanel disabled={isParsing || isExporting} onDropFiles={handleDropFiles} />
-        )}
-
-        {isParsing ? (
-          <InlineNotice
-            notice={{
-              tone: 'info',
-              message: 'Reading dropped files and normalizing the existing tags…'
-            }}
-          />
-        ) : null}
-
-        <div className="space-y-3">
-          {notices.map((notice, index) => (
-            <InlineNotice key={`${notice.message}-${index}`} notice={notice} />
-          ))}
+      {/* ── TOP LEFT: Brand + Controls ── */}
+      <div className="panel flex flex-col gap-4" style={{ padding: '20px' }}>
+        <div className="flex items-center gap-4">
+          <div className="knob-decor" />
+          <div>
+            <p className="faceplate-label">Yara's</p>
+            <h1
+              style={{
+                fontFamily: 'var(--font-sans)',
+                fontSize: '1.1rem',
+                fontWeight: 700,
+                color: '#e8e4d8',
+                marginTop: '2px',
+                lineHeight: 1.2,
+              }}
+            >
+              MP3 Metadata Editor
+            </h1>
+          </div>
         </div>
 
-        {selectedTrack ? (
-          <TrackEditor
-            trackTitle={selectedTrack.effective.title || selectedTrack.original.fileName}
-            effective={selectedTrack.effective}
-            overrides={selectedTrack.overrides}
-            onTextChange={(key, value) => handleTrackTextChange(selectedTrack.id, key, value)}
-            onClearField={(key) => handleClearTrackField(selectedTrack.id, key)}
-            onCoverChange={(file) => handleTrackCoverChange(selectedTrack.id, file)}
-            onResetTrack={() => handleResetTrack(selectedTrack.id)}
-            onClose={() => setSelectedTrackId(null)}
-          />
-        ) : null}
+        <div className="lcd-panel" style={{ padding: '10px 14px' }}>
+          <p className="lcd-text" style={{ fontSize: '0.6rem', lineHeight: 1.7 }}>
+            {isParsing
+              ? 'Reading files…'
+              : tracks.length === 0
+              ? 'Drop MP3s onto the pads → tap to edit.'
+              : `${tracks.length} track${tracks.length === 1 ? '' : 's'} loaded · tap a pad to program.`}
+          </p>
+        </div>
 
-        {tracks.length > 0 && (
-          <TrackList
-            tracks={tracks}
-            selectedTrackId={selectedTrackId}
-            onSelectTrack={handleSelectTrack}
-            onDropFiles={handleDropFiles}
-            isDropDisabled={isParsing || isExporting}
-          />
+        {notices.length > 0 && (
+          <div className="flex flex-col gap-2">
+            {notices.map((notice, i) => (
+              <InlineNotice key={`${notice.message}-${i}`} notice={notice} />
+            ))}
+          </div>
         )}
+
+        <div className="flex gap-3 flex-wrap mt-auto">
+          <button
+            type="button"
+            onClick={handleClearBatch}
+            disabled={tracks.length === 0 || isExporting}
+            className="rubber-pad flex items-center gap-2 bg-[#2e2e34] font-semibold text-[#9a9890] hover:text-[#e8e4d8] disabled:opacity-35"
+            style={{ padding: '8px 16px', fontSize: '0.78rem' }}
+          >
+            <span className={`led ${tracks.length > 0 && !isExporting ? 'led-red' : 'led-dim'}`} />
+            Clear Batch
+          </button>
+          <button
+            type="button"
+            onClick={handleExport}
+            disabled={tracks.length === 0 || isExporting}
+            className="rubber-pad flex items-center gap-2 bg-[#1e3828] font-bold text-[#4a8a6a] hover:text-[#6ab88a] disabled:opacity-35"
+            style={{ padding: '8px 16px', fontSize: '0.78rem' }}
+          >
+            <span
+              className={`led ${tracks.length > 0 && !isExporting ? 'led-green' : 'led-dim'}`}
+            />
+            {isExporting ? 'Building Zip…' : 'Export Zip'}
+          </button>
+        </div>
       </div>
-    </main>
+
+      {/* ── TOP RIGHT: LCD Track Display ── */}
+      <TrackDisplay track={selectedTrack} />
+
+      {/* ── BOTTOM LEFT: Pad Grid ── */}
+      <div className="section-panel" style={{ padding: '14px', overflow: 'hidden' }}>
+        <TrackList
+          tracks={tracks}
+          selectedTrackId={selectedTrackId}
+          onSelectTrack={handleSelectTrack}
+          onDropFiles={handleDropFiles}
+          isDropDisabled={isParsing || isExporting}
+        />
+      </div>
+
+      {/* ── BOTTOM RIGHT: Editor Panel ── */}
+      <TrackEditor
+        hasTrack={selectedTrack !== null}
+        trackTitle={
+          selectedTrack?.effective.title ||
+          selectedTrack?.original.fileName.replace(/\.mp3$/i, '') ||
+          ''
+        }
+        effective={selectedTrack?.effective ?? EMPTY_EFFECTIVE}
+        overrides={selectedTrack?.overrides ?? {}}
+        onTextChange={(key, value) =>
+          selectedTrack && handleTrackTextChange(selectedTrack.id, key, value)
+        }
+        onClearField={(key) => selectedTrack && handleClearTrackField(selectedTrack.id, key)}
+        onCoverChange={(file) => selectedTrack && handleTrackCoverChange(selectedTrack.id, file)}
+        onResetTrack={() => selectedTrack && handleResetTrack(selectedTrack.id)}
+        defaults={defaults}
+        coverName={defaultCoverName}
+        onDefaultTextChange={handleDefaultTextChange}
+        onDefaultCoverChange={handleDefaultCoverChange}
+        onClearDefaultCover={clearDefaultCover}
+      />
+    </div>
   );
 }
