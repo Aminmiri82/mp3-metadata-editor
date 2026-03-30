@@ -115,7 +115,7 @@ Each button: `Space Mono`, uppercase, `letter-spacing`, LED dot + label. Active 
 - The `index.css` custom classes (`mpc-pad`, `lcd-panel`, `rubber-pad`, etc.) are kept and extended — no wholesale rewrite
 - Add `.mpc-chassis` class to `index.css` for the outer chassis container
 - The `aspect-ratio: 1` on `.mpc-pad` is removed; pads fill their grid cell
-- LEDs in field rows use existing `.led`, `.led-cyan`, `.led-amber`, `.led-dim` classes
+- LEDs in field rows use existing `.led`, `.led-amber`, `.led-dim` classes; add new `.led-cyan` (color: `#7ab8d4`, same glow pattern as other LEDs) to `index.css`
 
 ---
 
