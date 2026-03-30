@@ -13,11 +13,11 @@ export function TrackDisplay({ track }: TrackDisplayProps) {
       >
         <p
           className="lcd-amber"
-          style={{ fontSize: '0.65rem', letterSpacing: '0.25em', textTransform: 'uppercase' }}
+          style={{ fontSize: '0.75rem', letterSpacing: '0.25em', textTransform: 'uppercase' }}
         >
           — No Track —
         </p>
-        <p className="lcd-text" style={{ fontSize: '0.5rem', opacity: 0.4 }}>
+        <p className="lcd-text" style={{ fontSize: '0.6rem', opacity: 0.4 }}>
           Tap a pad to load
         </p>
       </div>
@@ -43,7 +43,7 @@ export function TrackDisplay({ track }: TrackDisplayProps) {
       className="lcd-panel flex"
       style={{ height: '100%', boxSizing: 'border-box', overflow: 'hidden' }}
     >
-      {/* Cover art — 35% square, circular, top-left */}
+      {/* Cover art — 35% width */}
       <div
         style={{
           width: '35%',
@@ -51,10 +51,12 @@ export function TrackDisplay({ track }: TrackDisplayProps) {
           position: 'relative',
           zIndex: 2,
           display: 'flex',
-          alignItems: 'flex-start',
+          flexDirection: 'column',
+          alignItems: 'center',
           justifyContent: 'center',
           padding: '14px',
           boxSizing: 'border-box',
+          gap: '10px',
         }}
       >
         <div style={{ width: '100%', aspectRatio: '1', position: 'relative' }}>
@@ -84,6 +86,16 @@ export function TrackDisplay({ track }: TrackDisplayProps) {
             </div>
           )}
         </div>
+
+        {/* Decorative controls */}
+        <div className="flex items-center gap-2">
+          <div className="knob-small" />
+          <div className="knob-small" />
+          <div className="flex gap-1 ml-1">
+            <div className="micro-btn" />
+            <div className="micro-btn-red micro-btn" />
+          </div>
+        </div>
       </div>
 
       {/* Metadata — label: value on same line */}
@@ -93,7 +105,7 @@ export function TrackDisplay({ track }: TrackDisplayProps) {
           position: 'relative',
           zIndex: 2,
           padding: '14px 16px 14px 0',
-          gap: '4px',
+          gap: '5px',
           scrollbarWidth: 'none',
         }}
       >
@@ -102,17 +114,17 @@ export function TrackDisplay({ track }: TrackDisplayProps) {
             <span
               style={{
                 fontFamily: 'var(--font-mono)',
-                fontSize: '0.55rem',
+                fontSize: '0.65rem',
                 color: '#4a7a8a',
                 textTransform: 'uppercase',
                 letterSpacing: '0.1em',
                 flexShrink: 0,
-                width: '70px',
+                width: '80px',
               }}
             >
               {label}
             </span>
-            <span className="lcd-text truncate" style={{ fontSize: '0.8rem', lineHeight: 1.5, flex: 1, minWidth: 0 }}>
+            <span className="lcd-text truncate" style={{ fontSize: '0.95rem', lineHeight: 1.5, flex: 1, minWidth: 0 }}>
               {val || '—'}
             </span>
           </div>

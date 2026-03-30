@@ -1,5 +1,6 @@
 import { saveAs } from 'file-saver';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { DecorControls } from '../components/DecorControls';
 import { InlineNotice } from '../components/InlineNotice';
 import { TrackDisplay } from '../components/TrackDisplay';
 import { TrackEditor } from '../components/TrackEditor';
@@ -273,10 +274,11 @@ export function AppShell() {
       <div className="screw-br" />
 
       {/* ── TOP LEFT: Brand + Controls ── */}
-      <div className="panel flex flex-col justify-between" style={{ padding: '14px 16px', overflow: 'hidden', minHeight: 0 }}>
+      <div className="panel flex flex-col" style={{ padding: '12px 14px', overflow: 'hidden', minHeight: 0, gap: '10px' }}>
+        {/* Brand row */}
         <div className="flex items-center gap-3">
           <div className="knob-decor" />
-          <div>
+          <div className="flex-1">
             <p className="faceplate-label">Amin's</p>
             <h1
               style={{
@@ -293,8 +295,9 @@ export function AppShell() {
           </div>
         </div>
 
-        <div className="lcd-panel" style={{ padding: '7px 12px', marginTop: '10px' }}>
-          <p className="lcd-text" style={{ fontSize: '0.52rem', lineHeight: 1.5 }}>
+        {/* LCD status */}
+        <div className="lcd-panel" style={{ padding: '6px 12px' }}>
+          <p className="lcd-text" style={{ fontSize: '0.62rem', lineHeight: 1.5 }}>
             {isParsing
               ? 'Reading files…'
               : tracks.length === 0
@@ -303,7 +306,10 @@ export function AppShell() {
           </p>
         </div>
 
-        <div className="flex gap-2 mt-auto" style={{ paddingTop: '10px' }}>
+        <DecorControls />
+
+        {/* Action buttons */}
+        <div className="flex items-center gap-2 mt-auto">
           <button
             type="button"
             onClick={handleClearBatch}
