@@ -212,6 +212,116 @@ function ProgramMode({
 
   return (
     <div className="flex flex-col gap-2">
+      {/* Cover art — top of panel, full-width clickable */}
+      <div className="flex flex-col gap-1" style={{ marginBottom: '6px' }}>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className={`led ${effective.coverArt ? 'led-cyan' : 'led-dim'}`} />
+            <p className="faceplate-label">Cover Art</p>
+          </div>
+          {hasOverride('coverArt') && (
+            <button
+              type="button"
+              onClick={() => onClearField('coverArt')}
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.5rem',
+                fontWeight: 700,
+                letterSpacing: '0.15em',
+                textTransform: 'uppercase',
+                color: '#c4a44a',
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                padding: 0,
+              }}
+            >
+              ✕ clear
+            </button>
+          )}
+        </div>
+        <label
+          style={{
+            display: 'block',
+            cursor: 'pointer',
+            position: 'relative',
+            borderRadius: '4px',
+            overflow: 'hidden',
+          }}
+          title="Click to change cover art"
+        >
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif"
+            style={{ display: 'none' }}
+            onChange={(e) => onCoverChange(e.target.files?.[0] ?? null)}
+          />
+          {effective.coverArt ? (
+            <img
+              src={effective.coverArt.previewUrl}
+              alt="Track cover"
+              style={{
+                width: '100%',
+                height: '110px',
+                objectFit: 'cover',
+                display: 'block',
+                borderRadius: '4px',
+                border: '1px solid #2a2a2e',
+              }}
+            />
+          ) : (
+            <div
+              style={{
+                width: '100%',
+                height: '110px',
+                background: '#141418',
+                borderRadius: '4px',
+                border: '1px dashed #2a2a2e',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '6px',
+              }}
+            >
+              <span style={{ fontSize: '1.2rem', opacity: 0.3 }}>🖼</span>
+              <span className="faceplate-label" style={{ color: '#3a3830' }}>
+                Click to load art
+              </span>
+            </div>
+          )}
+          {/* Hover overlay */}
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              background: 'rgba(0,0,0,0)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              transition: 'background 120ms ease',
+              borderRadius: '4px',
+            }}
+            className="cover-hover-overlay"
+          >
+            <span
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.55rem',
+                letterSpacing: '0.2em',
+                textTransform: 'uppercase',
+                color: 'rgba(255,255,255,0)',
+                transition: 'color 120ms ease',
+                fontWeight: 700,
+              }}
+              className="cover-hover-text"
+            >
+              Change
+            </span>
+          </div>
+        </label>
+      </div>
+
       {/* Track title header */}
       <div className="flex items-center gap-2" style={{ marginBottom: '4px' }}>
         <span className="led led-green" />
@@ -291,59 +401,6 @@ function ProgramMode({
           </div>
         );
       })}
-
-      {/* Cover art row */}
-      <div className="flex items-center gap-2" style={{ marginTop: '4px' }}>
-        <span
-          className={`led ${effective.coverArt ? 'led-cyan' : 'led-dim'}`}
-          style={{ flexShrink: 0 }}
-        />
-        <div className="flex-1 min-w-0">
-          <p className="faceplate-label" style={{ marginBottom: '4px' }}>
-            Cover Art
-          </p>
-          <div className="flex items-center gap-2 flex-wrap">
-            {effective.coverArt ? (
-              <img
-                src={effective.coverArt.previewUrl}
-                alt="Track cover"
-                className="art-vinyl object-cover flex-shrink-0"
-                style={{ width: '40px', height: '40px' }}
-              />
-            ) : (
-              <div
-                className="art-vinyl flex-shrink-0 flex items-center justify-center"
-                style={{ width: '40px', height: '40px', background: '#141418' }}
-              >
-                <span
-                  className="faceplate-label"
-                  style={{ color: '#3a3830', fontSize: '0.4rem' }}
-                >
-                  No Art
-                </span>
-              </div>
-            )}
-            <label className="rubber-pad cursor-pointer bg-[#1a1e2e] px-2 py-1 font-['DM_Sans'] text-xs font-bold text-[#7ab8d4]">
-              Load
-              <input
-                type="file"
-                accept="image/png,image/jpeg,image/webp,image/gif"
-                className="hidden"
-                onChange={(e) => onCoverChange(e.target.files?.[0] ?? null)}
-              />
-            </label>
-            {hasOverride('coverArt') && (
-              <button
-                type="button"
-                onClick={() => onClearField('coverArt')}
-                className="rubber-pad bg-[#2a2a2e] px-2 py-1 font-['DM_Sans'] text-xs font-semibold text-[#7a7870]"
-              >
-                Clear
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
 
       {/* Reset track */}
       <button

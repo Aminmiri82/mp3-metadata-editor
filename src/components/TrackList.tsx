@@ -29,46 +29,67 @@ export function TrackList({
     },
   });
 
-  const emptySlots = Math.max(0, PAD_COUNT - tracks.length);
+  // Show all loaded tracks + fill empty slots up to 16 minimum
+  const totalSlots = Math.max(PAD_COUNT, tracks.length);
+  const emptySlots = totalSlots - tracks.length;
+  const hasOverflow = tracks.length > PAD_COUNT;
 
   return (
-    <section {...getRootProps()} className="outline-none flex flex-col gap-3 h-full">
+    <section {...getRootProps()} className="outline-none flex flex-col gap-2 h-full min-h-0">
       <input {...getInputProps()} />
 
       {/* Bank label */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between flex-shrink-0">
         <p className="faceplate-label" style={{ color: isDragActive ? '#7ab8d4' : undefined }}>
-          {isDragActive ? '>> Drop to load <<' : `Bank A · ${tracks.length} / ${PAD_COUNT}`}
+          {isDragActive
+            ? '>> Drop to load <<'
+            : hasOverflow
+            ? `Bank A · ${tracks.length} tracks`
+            : `Bank A · ${tracks.length} / ${PAD_COUNT}`}
         </p>
-        <p className="faceplate-label">Tap pad to edit</p>
+        <p className="faceplate-label">
+          {hasOverflow ? (
+            <span style={{ color: '#c4a44a' }}>scroll ↕</span>
+          ) : (
+            'Tap pad to edit'
+          )}
+        </p>
       </div>
 
+      {/* Scrollable grid */}
       <div
-        className="grid grid-cols-4 gap-2 flex-1"
-        style={
-          isDragActive
+        className="flex-1 overflow-y-auto min-h-0"
+        style={{
+          scrollbarWidth: 'thin',
+          scrollbarColor: '#3a3a40 transparent',
+          ...(isDragActive
             ? { outline: '2px dashed #7ab8d4', outlineOffset: '6px', borderRadius: '8px' }
-            : undefined
-        }
+            : {}),
+        }}
       >
-        {tracks.map((track, index) => (
-          <TrackCard
-            key={track.id}
-            track={track}
-            index={index}
-            isSelected={track.id === selectedTrackId}
-            onSelect={() => onSelectTrack(track.id)}
-          />
-        ))}
+        <div
+          className="grid grid-cols-4 gap-2 h-full"
+          style={{ gridTemplateRows: 'repeat(4, 1fr)' }}
+        >
+          {tracks.map((track, index) => (
+            <TrackCard
+              key={track.id}
+              track={track}
+              index={index}
+              isSelected={track.id === selectedTrackId}
+              onSelect={() => onSelectTrack(track.id)}
+            />
+          ))}
 
-        {Array.from({ length: emptySlots }).map((_, i) => (
-          <EmptyPad
-            key={`empty-${i}`}
-            number={tracks.length + i + 1}
-            onOpen={open}
-            disabled={isDropDisabled}
-          />
-        ))}
+          {Array.from({ length: emptySlots }).map((_, i) => (
+            <EmptyPad
+              key={`empty-${i}`}
+              number={tracks.length + i + 1}
+              onOpen={open}
+              disabled={isDropDisabled}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );

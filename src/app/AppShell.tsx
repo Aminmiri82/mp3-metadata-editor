@@ -273,18 +273,18 @@ export function AppShell() {
       <div className="screw-br" />
 
       {/* ── TOP LEFT: Brand + Controls ── */}
-      <div className="panel flex flex-col gap-4" style={{ padding: '20px' }}>
-        <div className="flex items-center gap-4">
+      <div className="panel flex flex-col justify-between" style={{ padding: '14px 16px' }}>
+        <div className="flex items-center gap-3">
           <div className="knob-decor" />
           <div>
             <p className="faceplate-label">Yara's</p>
             <h1
               style={{
                 fontFamily: 'var(--font-sans)',
-                fontSize: '1.1rem',
+                fontSize: '1rem',
                 fontWeight: 700,
                 color: '#e8e4d8',
-                marginTop: '2px',
+                marginTop: '1px',
                 lineHeight: 1.2,
               }}
             >
@@ -293,8 +293,8 @@ export function AppShell() {
           </div>
         </div>
 
-        <div className="lcd-panel" style={{ padding: '10px 14px' }}>
-          <p className="lcd-text" style={{ fontSize: '0.6rem', lineHeight: 1.7 }}>
+        <div className="lcd-panel" style={{ padding: '7px 12px', marginTop: '10px' }}>
+          <p className="lcd-text" style={{ fontSize: '0.52rem', lineHeight: 1.5 }}>
             {isParsing
               ? 'Reading files…'
               : tracks.length === 0
@@ -303,21 +303,13 @@ export function AppShell() {
           </p>
         </div>
 
-        {notices.length > 0 && (
-          <div className="flex flex-col gap-2">
-            {notices.map((notice, i) => (
-              <InlineNotice key={`${notice.message}-${i}`} notice={notice} />
-            ))}
-          </div>
-        )}
-
-        <div className="flex gap-3 flex-wrap mt-auto">
+        <div className="flex gap-2 mt-auto" style={{ paddingTop: '10px' }}>
           <button
             type="button"
             onClick={handleClearBatch}
             disabled={tracks.length === 0 || isExporting}
-            className="rubber-pad flex items-center gap-2 bg-[#2e2e34] font-semibold text-[#9a9890] hover:text-[#e8e4d8] disabled:opacity-35"
-            style={{ padding: '8px 16px', fontSize: '0.78rem' }}
+            className="rubber-pad flex items-center gap-2 bg-[#2e2e34] font-semibold text-[#9a9890] hover:text-ink disabled:opacity-35"
+            style={{ padding: '6px 12px', fontSize: '0.68rem' }}
           >
             <span className={`led ${tracks.length > 0 && !isExporting ? 'led-red' : 'led-dim'}`} />
             Clear Batch
@@ -326,8 +318,8 @@ export function AppShell() {
             type="button"
             onClick={handleExport}
             disabled={tracks.length === 0 || isExporting}
-            className="rubber-pad flex items-center gap-2 bg-[#1e3828] font-bold text-[#4a8a6a] hover:text-[#6ab88a] disabled:opacity-35"
-            style={{ padding: '8px 16px', fontSize: '0.78rem' }}
+            className="rubber-pad flex items-center gap-2 bg-[#1e3828] font-bold text-forest hover:text-[#6ab88a] disabled:opacity-35"
+            style={{ padding: '6px 12px', fontSize: '0.68rem' }}
           >
             <span
               className={`led ${tracks.length > 0 && !isExporting ? 'led-green' : 'led-dim'}`}
@@ -341,7 +333,14 @@ export function AppShell() {
       <TrackDisplay track={selectedTrack} />
 
       {/* ── BOTTOM LEFT: Pad Grid ── */}
-      <div className="section-panel" style={{ padding: '14px', overflow: 'hidden' }}>
+      <div className="section-panel flex flex-col" style={{ padding: '14px', overflow: 'hidden', minHeight: 0 }}>
+        {notices.length > 0 && (
+          <div className="flex flex-col gap-1" style={{ marginBottom: '8px', flexShrink: 0 }}>
+            {notices.map((notice, i) => (
+              <InlineNotice key={`${notice.message}-${i}`} notice={notice} />
+            ))}
+          </div>
+        )}
         <TrackList
           tracks={tracks}
           selectedTrackId={selectedTrackId}

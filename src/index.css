@@ -320,7 +320,7 @@ textarea {
     0 2px 4px rgba(0, 0, 0, 0.5);
   overflow: hidden;
   min-width: 0;
-  min-height: 0;
+  min-height: 72px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -437,15 +437,17 @@ textarea {
     0 0 0 1px rgba(196, 164, 74, 0.1),
     0 0 20px rgba(196, 164, 74, 0.06),
     0 8px 32px rgba(0, 0, 0, 0.6);
+  min-height: 0;
+  overflow: hidden;
 }
 
 /* ── MPC Chassis container ────────────────────────── */
 .mpc-chassis {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1.3fr 1fr;
   grid-template-rows: auto 1fr;
-  gap: 20px;
-  padding: 24px;
+  gap: 10px;
+  padding: 16px 20px 20px;
   background: #1e1e22;
   background-image:
     repeating-linear-gradient(
@@ -454,11 +456,25 @@ textarea {
       rgba(255, 255, 255, 0.008) 1px,
       rgba(255, 255, 255, 0.008) 2px
     );
-  min-height: 100vh;
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+  height: 100vh;
+  max-height: 100vh;
   position: relative;
+  box-sizing: border-box;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.06),
     inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+
+/* ── Cover art hover overlay ─────────────────────── */
+label:hover .cover-hover-overlay {
+  background: rgba(0, 0, 0, 0.55) !important;
+}
+label:hover .cover-hover-text {
+  color: rgba(255, 255, 255, 0.9) !important;
 }
 
 /* ── Knob decoration ──────────────────────────────── */
