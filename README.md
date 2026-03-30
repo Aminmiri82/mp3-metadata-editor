@@ -1,89 +1,101 @@
 # MP3 Metadata Editor
 
-Local-first web app for batch editing MP3 metadata before importing tracks into Spotify as local files.
+A local-first web app for batch editing MP3 metadata, designed for people who need their local files properly tagged before importing into Spotify or any other player
+
+## Why This Exists
+
+I built this because I needed it. I love collecting music, and I couldn't find a tool that let me batch-edit metadata the way I wanted. The existing solutions were either too slow, too Inefficient, or just didn't feel right
+
+This is a personal project. I'm not planning to deploy it yet, if you want to use it, you'll need to clone it and run it locally. It's super simple: no backend, no database, no auth, no tracking
+
+## The Design
+
+Fallout terminal meets 80s MPC. Brushed metal, amber LEDs, chunky rubber pads, and a CRT-style LCD. The UI references the Akai MPC60, the sampler that defined the sound of late-80s hip-hop, but rendered through the lens of retrofuturist computing. Everything is dark, tactile, and slightly weathered.
+
+![UI Screenshot - Empty State](./docs/README/Screenshot-1.png)
+
+![UI Screenshot - Editing Tracks](./docs/README/Screenshot-2.png)
+
+![UI Screenshot - Editing With Defaults](./docs/README/Screenshot-3.png)
+
+The MPC60, released in 1988, was the first non-linear drum machine with 16-bit sampling. Its 4×4 grid became the standard for drum machines and samplers that followed.
+
+[![Akai MPC60](./docs/README/Akai_MPC60.jpg)](https://en.wikipedia.org/wiki/Akai_MPC)
+
+*Click the image to read more about the Akai MPC on Wikipedia*
 
 ## Features
 
-- Drag and drop a batch of `.mp3` files
-- Prefill fields from the metadata already embedded in each file
-- Apply session defaults for album, artist, album artist, year, genre, and cover art
-- Override any field per track
-- Export the edited files as a single zip download
-- Rename exported files to the effective song title
+- **4×4 Pad Grid** - Drop MP3s onto the pads, tap to edit
+- **Batch Defaults** - Set album, artist, album artist, year, genre, and cover art once, apply to all tracks
+- **Live Waveforms** - Visualize each track with waveforms decoded via the Web Audio API
+- **Export to ZIP** - Clean download with files renamed to their effective titles
+- **Sound Effects** - Interactive knobs, buttons, and fader with audio feedback
 
 ## Tech Stack
 
-- Bun
-- Vite
-- React
-- TypeScript
-- Tailwind CSS
-- `react-dropzone`
-- `music-metadata`
-- `mp3tag.js`
-- `jszip`
-- `file-saver`
+- **Bun** - Fast JavaScript runtime and package manager
+- **Vite** - Next-generation frontend tooling
+- **React 19** - UI library
+- **TypeScript** - Type safety throughout
+- **Tailwind CSS 4** - Utility-first styling
+- **Vitest** - Testing framework
 
-## Browser Support
+### External Libraries
 
-Primary target:
+- [`music-metadata`](https://github.com/Borewit/music-metadata) (^11.10.1) - Parse MP3 metadata
+- [`mp3tag.js`](https://github.com/patheard/mp3tag.js) (^3.16.0) - Write ID3 tags
+- [`jszip`](https://github.com/Stuk/jszip) (^3.10.1) - Create ZIP archives
+- [`file-saver`](https://github.com/eligrey/FileSaver.js) (^2.0.5) - Trigger downloads
+- [`react-dropzone`](https://github.com/react-dropzone/react-dropzone) (^14.3.8) - Drag and drop handling
 
-- Safari on macOS
+## Getting Started
 
-Also expected to work in:
+This app runs entirely in your browser. No data leaves your machine.
 
-- Chrome
-- Firefox
+```bash
+# Clone the repository
+git clone https://github.com/YOUR_USERNAME/mp3-metadata-editor.git
+cd mp3-metadata-editor
 
-The app exports a zip instead of writing directly back to disk because that is the most reliable cross-browser flow, especially on Safari. If Safari opens the zip in a new tab instead of downloading it immediately, save it manually with `Cmd+S`.
+# Install dependencies
+bun install
+
+# Start the development server
+bun dev
+```
+
+Then open your browser to the URL shown (usually `http://localhost:5173`).
 
 ## How It Works
 
-Each track is resolved from four layers:
+Each track's final metadata is resolved from three layers, in order of priority:
 
-`override -> default -> original metadata -> fallback`
+```
+override → default → original metadata on the MP3
+```
 
-Fallback behavior:
-
-- `title`: filename without `.mp3`
-- text fields: empty string
-- numeric fields: empty / unset
-- cover art: none
-
-The app rewrites standard ID3 fields used by common local players and Spotify local files, including title, artist, album, album artist, track number, disc number, year, genre, comment, and cover art. The audio stream itself is left untouched.
+The app rewrites standard ID3 fields: title, artist, album, album artist, track number, disc number, year, genre, comment, and cover art. The audio stream itself is left untouched.
 
 ## Development
 
-Install dependencies:
-
 ```bash
-bun install
-```
+# Run tests
+bun test:run
 
-Start the dev server:
-
-```bash
-bun run dev
-```
-
-Build for production:
-
-```bash
+# Build for production
 bun run build
+
+# Preview production build
+bun run preview
 ```
 
-Run tests:
+## Author
 
-```bash
-bun run test:run
-```
+**YM**
 
-## Scope
+Forks, samples and remixes are welcome :)
 
-This project is intentionally narrow:
+## License
 
-- MP3 only
-- no backend
-- no database
-- no auth
-- no direct write-back to original files
+[MIT](LICENSE). Use it for anything, including commercial projects. Fork it, change it, redistribute it—just keep the copyright and permission notice attached to copies (that’s what keeps MIT both permissive and attributable).
