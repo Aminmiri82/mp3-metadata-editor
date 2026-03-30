@@ -69,9 +69,9 @@ export function TrackEditor({
   const [mode, setMode] = useState<'program' | 'master'>('program');
 
   return (
-    <div className="editor-panel flex flex-col gap-3 overflow-hidden" style={{ padding: '16px' }}>
+    <div className="editor-panel flex flex-col gap-3 overflow-hidden" style={{ padding: '16px', minHeight: 0 }}>
       {/* ── Mode Toggle ── */}
-      <div className="flex gap-2">
+      <div className="flex gap-2 shrink-0">
         <button
           type="button"
           data-testid="mode-program"
@@ -137,7 +137,7 @@ export function TrackEditor({
       </div>
 
       {/* ── Panel content ── */}
-      <div className="flex-1 overflow-y-auto" style={{ scrollbarWidth: 'none' }}>
+      <div className="flex-1 overflow-y-auto" style={{ scrollbarWidth: 'thin', scrollbarColor: '#3a3a40 transparent', minHeight: 0 }}>
         {mode === 'program' ? (
           <ProgramMode
             hasTrack={hasTrack}
@@ -212,42 +212,10 @@ function ProgramMode({
 
   return (
     <div className="flex flex-col gap-2">
-      {/* Cover art — top of panel, full-width clickable */}
-      <div className="flex flex-col gap-1" style={{ marginBottom: '6px' }}>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className={`led ${effective.coverArt ? 'led-cyan' : 'led-dim'}`} />
-            <p className="faceplate-label">Cover Art</p>
-          </div>
-          {hasOverride('coverArt') && (
-            <button
-              type="button"
-              onClick={() => onClearField('coverArt')}
-              style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: '0.5rem',
-                fontWeight: 700,
-                letterSpacing: '0.15em',
-                textTransform: 'uppercase',
-                color: '#c4a44a',
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                padding: 0,
-              }}
-            >
-              ✕ clear
-            </button>
-          )}
-        </div>
+      {/* Track title + cover art row */}
+      <div className="flex items-center gap-3" style={{ marginBottom: '4px' }}>
         <label
-          style={{
-            display: 'block',
-            cursor: 'pointer',
-            position: 'relative',
-            borderRadius: '4px',
-            overflow: 'hidden',
-          }}
+          style={{ cursor: 'pointer', position: 'relative', flexShrink: 0, borderRadius: '50%' }}
           title="Click to change cover art"
         >
           <input
@@ -260,55 +228,37 @@ function ProgramMode({
             <img
               src={effective.coverArt.previewUrl}
               alt="Track cover"
-              style={{
-                width: '100%',
-                height: '110px',
-                objectFit: 'cover',
-                display: 'block',
-                borderRadius: '4px',
-                border: '1px solid #2a2a2e',
-              }}
+              className="art-vinyl object-cover"
+              style={{ width: '48px', height: '48px' }}
             />
           ) : (
             <div
-              style={{
-                width: '100%',
-                height: '110px',
-                background: '#141418',
-                borderRadius: '4px',
-                border: '1px dashed #2a2a2e',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '6px',
-              }}
+              className="art-vinyl flex items-center justify-center"
+              style={{ width: '48px', height: '48px', background: '#141418' }}
             >
-              <span style={{ fontSize: '1.2rem', opacity: 0.3 }}>🖼</span>
-              <span className="faceplate-label" style={{ color: '#3a3830' }}>
-                Click to load art
+              <span className="faceplate-label" style={{ color: '#3a3830', fontSize: '0.36rem' }}>
+                No Art
               </span>
             </div>
           )}
-          {/* Hover overlay */}
           <div
             style={{
               position: 'absolute',
               inset: 0,
+              borderRadius: '50%',
               background: 'rgba(0,0,0,0)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               transition: 'background 120ms ease',
-              borderRadius: '4px',
             }}
             className="cover-hover-overlay"
           >
             <span
               style={{
                 fontFamily: 'var(--font-mono)',
-                fontSize: '0.55rem',
-                letterSpacing: '0.2em',
+                fontSize: '0.4rem',
+                letterSpacing: '0.15em',
                 textTransform: 'uppercase',
                 color: 'rgba(255,255,255,0)',
                 transition: 'color 120ms ease',
@@ -316,28 +266,53 @@ function ProgramMode({
               }}
               className="cover-hover-text"
             >
-              Change
+              Edit
             </span>
           </div>
         </label>
-      </div>
-
-      {/* Track title header */}
-      <div className="flex items-center gap-2" style={{ marginBottom: '4px' }}>
-        <span className="led led-green" />
-        <p
-          style={{
-            fontFamily: 'var(--font-sans)',
-            fontSize: '0.75rem',
-            fontWeight: 700,
-            color: '#e8e4d8',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          {trackTitle}
-        </p>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <span className="led led-green" />
+            <p
+              style={{
+                fontFamily: 'var(--font-sans)',
+                fontSize: '0.72rem',
+                fontWeight: 700,
+                color: '#e8e4d8',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {trackTitle}
+            </p>
+          </div>
+          <div className="flex items-center gap-2" style={{ marginTop: '2px' }}>
+            <span className={`led ${effective.coverArt ? 'led-cyan' : 'led-dim'}`} />
+            <span className="faceplate-label">Cover Art</span>
+            {hasOverride('coverArt') && (
+              <button
+                type="button"
+                onClick={() => onClearField('coverArt')}
+                style={{
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '0.44rem',
+                  fontWeight: 700,
+                  letterSpacing: '0.12em',
+                  textTransform: 'uppercase',
+                  color: '#c4a44a',
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  padding: 0,
+                  marginLeft: 'auto',
+                }}
+              >
+                ✕ clear
+              </button>
+            )}
+          </div>
+        </div>
       </div>
 
       {/* Text fields */}
@@ -437,17 +412,99 @@ function MasterMode({
 }: MasterModeProps) {
   return (
     <div className="flex flex-col gap-2">
-      <p
-        style={{
-          fontFamily: 'var(--font-mono)',
-          fontSize: '0.52rem',
-          color: '#5a5850',
-          lineHeight: 1.6,
-          marginBottom: '4px',
-        }}
-      >
-        Defaults apply to tracks without a per-track override.
-      </p>
+      {/* Cover art — top, matching Program mode layout */}
+      <div className="flex items-center gap-3" style={{ marginBottom: '4px' }}>
+        <label
+          style={{ cursor: 'pointer', position: 'relative', flexShrink: 0, borderRadius: '50%' }}
+          title="Click to load default cover"
+        >
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif"
+            style={{ display: 'none' }}
+            onChange={(e) => onDefaultCoverChange(e.target.files?.[0] ?? null)}
+          />
+          {defaults.coverArt ? (
+            <img
+              src={defaults.coverArt.previewUrl}
+              alt="Default cover"
+              className="art-vinyl object-cover"
+              style={{ width: '48px', height: '48px' }}
+            />
+          ) : (
+            <div
+              className="art-vinyl"
+              style={{ width: '48px', height: '48px', background: '#0e0e12' }}
+            />
+          )}
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              borderRadius: '50%',
+              background: 'rgba(0,0,0,0)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              transition: 'background 120ms ease',
+            }}
+            className="cover-hover-overlay"
+          >
+            <span
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.4rem',
+                letterSpacing: '0.15em',
+                textTransform: 'uppercase',
+                color: 'rgba(255,255,255,0)',
+                transition: 'color 120ms ease',
+                fontWeight: 700,
+              }}
+              className="cover-hover-text"
+            >
+              Edit
+            </span>
+          </div>
+        </label>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <span className={`led ${defaults.coverArt ? 'led-amber' : 'led-dim'}`} />
+            <span className="faceplate-label">Default Cover</span>
+            {defaults.coverArt && (
+              <button
+                type="button"
+                onClick={onClearDefaultCover}
+                style={{
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '0.44rem',
+                  fontWeight: 700,
+                  letterSpacing: '0.12em',
+                  textTransform: 'uppercase',
+                  color: '#c4a44a',
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  padding: 0,
+                  marginLeft: 'auto',
+                }}
+              >
+                ✕ clear
+              </button>
+            )}
+          </div>
+          <p
+            style={{
+              fontFamily: 'var(--font-mono)',
+              fontSize: '0.48rem',
+              color: '#5a5850',
+              lineHeight: 1.5,
+              marginTop: '4px',
+            }}
+          >
+            Defaults apply to tracks without a per-track override.
+          </p>
+        </div>
+      </div>
 
       {/* Text fields */}
       {MASTER_FIELDS.map((field) => {
@@ -478,72 +535,6 @@ function MasterMode({
           </div>
         );
       })}
-
-      {/* Cover art row */}
-      <div className="flex items-center gap-2" style={{ marginTop: '4px' }}>
-        <span
-          className={`led ${defaults.coverArt ? 'led-amber' : 'led-dim'}`}
-          style={{ flexShrink: 0 }}
-        />
-        <div className="flex-1 min-w-0">
-          <p className="faceplate-label" style={{ marginBottom: '4px' }}>
-            Default Cover
-          </p>
-          <div className="flex items-center gap-2 flex-wrap">
-            {defaults.coverArt ? (
-              <img
-                src={defaults.coverArt.previewUrl}
-                alt="Default cover"
-                className="art-vinyl object-cover flex-shrink-0"
-                style={{ width: '40px', height: '40px' }}
-              />
-            ) : (
-              <div
-                className="art-vinyl flex-shrink-0 flex items-center justify-center"
-                style={{ width: '40px', height: '40px', background: '#0e0e12' }}
-              >
-                <span
-                  className="faceplate-label"
-                  style={{ color: '#3a3830', fontSize: '0.4rem' }}
-                >
-                  No Art
-                </span>
-              </div>
-            )}
-            <label className="rubber-pad cursor-pointer bg-[#1a2a1e] px-2 py-1 font-['DM_Sans'] text-xs font-semibold text-[#4a8a6a]">
-              Load
-              <input
-                type="file"
-                accept="image/png,image/jpeg,image/webp,image/gif"
-                className="hidden"
-                onChange={(e) => onDefaultCoverChange(e.target.files?.[0] ?? null)}
-              />
-            </label>
-            {defaults.coverArt && (
-              <button
-                type="button"
-                onClick={onClearDefaultCover}
-                className="rubber-pad bg-[#2a2a2e] px-2 py-1 font-['DM_Sans'] text-xs font-semibold text-[#7a7870]"
-              >
-                Clear
-              </button>
-            )}
-            <span
-              style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: '0.52rem',
-                color: '#3a3830',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-                maxWidth: '100px',
-              }}
-            >
-              {coverName || '— no file —'}
-            </span>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

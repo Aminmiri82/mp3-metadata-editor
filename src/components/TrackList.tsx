@@ -58,8 +58,9 @@ export function TrackList({
 
       {/* Scrollable grid */}
       <div
-        className="flex-1 overflow-y-auto min-h-0"
+        className="flex-1 min-h-0"
         style={{
+          overflowY: 'auto',
           scrollbarWidth: 'thin',
           scrollbarColor: '#3a3a40 transparent',
           ...(isDragActive
@@ -68,8 +69,11 @@ export function TrackList({
         }}
       >
         <div
-          className="grid grid-cols-4 gap-2 h-full"
-          style={{ gridTemplateRows: 'repeat(4, 1fr)' }}
+          className="grid grid-cols-4 gap-2"
+          style={{
+            gridTemplateRows: hasOverflow ? undefined : 'repeat(4, 1fr)',
+            height: hasOverflow ? undefined : '100%',
+          }}
         >
           {tracks.map((track, index) => (
             <TrackCard

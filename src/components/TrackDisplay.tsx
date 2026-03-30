@@ -27,89 +27,96 @@ export function TrackDisplay({ track }: TrackDisplayProps) {
   const { effective, original } = track;
   const title = effective.title || original.fileName.replace(/\.mp3$/i, '');
 
+  const fields: [string, string][] = [
+    ['Title', title],
+    ['Artist', effective.artist],
+    ['Album', effective.album],
+    ['Genre', effective.genre],
+    ['Year', effective.year],
+    ['Track', effective.trackNumber],
+    ['Disc', effective.discNumber],
+    ['Alb. Artist', effective.albumArtist],
+  ];
+
   return (
     <div
-      className="lcd-panel flex gap-4 items-center"
-      style={{ padding: '14px 18px', height: '100%', boxSizing: 'border-box' }}
+      className="lcd-panel flex"
+      style={{ height: '100%', boxSizing: 'border-box', overflow: 'hidden' }}
     >
-      {/* Cover art vinyl circle */}
-      <div style={{ flexShrink: 0, position: 'relative', zIndex: 2 }}>
-        {effective.coverArt ? (
-          <img
-            src={effective.coverArt.previewUrl}
-            alt={title}
-            className="art-vinyl object-cover"
-            style={{ width: '72px', height: '72px' }}
-          />
-        ) : (
-          <div
-            className="art-vinyl flex items-center justify-center"
-            style={{ width: '72px', height: '72px', background: '#0a1520' }}
-          >
-            <span
-              style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: '0.36rem',
-                letterSpacing: '0.1em',
-                textTransform: 'uppercase',
-                color: '#2a4a5a',
-              }}
+      {/* Cover art — 35% square, circular, top-left */}
+      <div
+        style={{
+          width: '35%',
+          flexShrink: 0,
+          position: 'relative',
+          zIndex: 2,
+          display: 'flex',
+          alignItems: 'flex-start',
+          justifyContent: 'center',
+          padding: '14px',
+          boxSizing: 'border-box',
+        }}
+      >
+        <div style={{ width: '100%', aspectRatio: '1', position: 'relative' }}>
+          {effective.coverArt ? (
+            <img
+              src={effective.coverArt.previewUrl}
+              alt={title}
+              className="art-vinyl object-cover"
+              style={{ width: '100%', height: '100%', display: 'block' }}
+            />
+          ) : (
+            <div
+              className="art-vinyl flex items-center justify-center"
+              style={{ width: '100%', height: '100%', background: '#0a1520' }}
             >
-              No Art
-            </span>
-          </div>
-        )}
-      </div>
-
-      {/* Track info + metadata */}
-      <div className="flex-1 min-w-0 overflow-hidden" style={{ position: 'relative', zIndex: 2 }}>
-        <p
-          className="lcd-amber"
-          style={{
-            fontSize: '0.42rem',
-            letterSpacing: '0.3em',
-            textTransform: 'uppercase',
-            marginBottom: '2px',
-          }}
-        >
-          Now Viewing
-        </p>
-        <p
-          className="lcd-text font-bold truncate"
-          style={{ fontSize: '1rem', fontWeight: 900, lineHeight: 1.2, marginBottom: '8px' }}
-        >
-          {title}
-        </p>
-
-        <div className="flex gap-4 flex-wrap overflow-hidden">
-          {(
-            [
-              ['Artist', effective.artist],
-              ['Album', effective.album],
-              ['Year', effective.year],
-              ['Genre', effective.genre],
-            ] as [string, string][]
-          ).map(([key, val]) => (
-            <div key={key} className="overflow-hidden" style={{ maxWidth: '120px' }}>
               <span
                 style={{
                   fontFamily: 'var(--font-mono)',
-                  fontSize: '0.36rem',
-                  color: '#4a7a8a',
+                  fontSize: '0.5rem',
+                  letterSpacing: '0.1em',
                   textTransform: 'uppercase',
-                  letterSpacing: '0.12em',
-                  display: 'block',
-                  lineHeight: 1,
+                  color: '#2a4a5a',
                 }}
               >
-                {key}
-              </span>
-              <span className="lcd-text block truncate" style={{ fontSize: '0.54rem', lineHeight: 1.5 }}>
-                {val || '—'}
+                No Art
               </span>
             </div>
-          ))}
+          )}
         </div>
+      </div>
+
+      {/* Metadata — label: value on same line */}
+      <div
+        className="flex-1 min-w-0 flex flex-col overflow-y-auto"
+        style={{
+          position: 'relative',
+          zIndex: 2,
+          padding: '14px 16px 14px 0',
+          gap: '4px',
+          scrollbarWidth: 'none',
+        }}
+      >
+        {fields.map(([label, val]) => (
+          <div key={label} className="flex items-baseline gap-2 min-w-0">
+            <span
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.55rem',
+                color: '#4a7a8a',
+                textTransform: 'uppercase',
+                letterSpacing: '0.1em',
+                flexShrink: 0,
+                width: '70px',
+              }}
+            >
+              {label}
+            </span>
+            <span className="lcd-text truncate" style={{ fontSize: '0.8rem', lineHeight: 1.5, flex: 1, minWidth: 0 }}>
+              {val || '—'}
+            </span>
+          </div>
+        ))}
       </div>
     </div>
   );

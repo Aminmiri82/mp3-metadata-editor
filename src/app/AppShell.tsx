@@ -273,11 +273,11 @@ export function AppShell() {
       <div className="screw-br" />
 
       {/* ── TOP LEFT: Brand + Controls ── */}
-      <div className="panel flex flex-col justify-between" style={{ padding: '14px 16px' }}>
+      <div className="panel flex flex-col justify-between" style={{ padding: '14px 16px', overflow: 'hidden', minHeight: 0 }}>
         <div className="flex items-center gap-3">
           <div className="knob-decor" />
           <div>
-            <p className="faceplate-label">Yara's</p>
+            <p className="faceplate-label">Amin's</p>
             <h1
               style={{
                 fontFamily: 'var(--font-sans)',

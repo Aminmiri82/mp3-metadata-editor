@@ -43,7 +43,7 @@ function normalizeYear(common?: ICommonTagsResult) {
     return '';
   }
 
-  if (typeof common.year === 'number') {
+  if (typeof common.year === 'number' && !Number.isNaN(common.year) && common.year > 0) {
     return String(common.year);
   }
 

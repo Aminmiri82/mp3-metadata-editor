@@ -283,7 +283,9 @@ textarea {
 
 /* ── Screw dot corners (decorative) ──────────────── */
 .screw-tl,
-.screw-tr {
+.screw-tr,
+.screw-bl,
+.screw-br {
   position: absolute;
   width: 7px;
   height: 7px;
@@ -320,13 +322,13 @@ textarea {
     0 2px 4px rgba(0, 0, 0, 0.5);
   overflow: hidden;
   min-width: 0;
-  min-height: 72px;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 12px 8px 10px;
+  gap: 4px;
+  padding: 14px 6px 8px;
   user-select: none;
 }
 
@@ -444,8 +446,8 @@ textarea {
 /* ── MPC Chassis container ────────────────────────── */
 .mpc-chassis {
   display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 35fr) minmax(0, 65fr);
   gap: 10px;
   padding: 16px 20px 20px;
   background: #1e1e22;
