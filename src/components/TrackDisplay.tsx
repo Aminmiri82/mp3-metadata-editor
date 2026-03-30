@@ -1,4 +1,5 @@
 import type { TrackRecord } from '../lib/types';
+import { Waveform } from './Waveform';
 
 type TrackDisplayProps = {
   track: TrackRecord | null;
@@ -8,17 +9,14 @@ export function TrackDisplay({ track }: TrackDisplayProps) {
   if (!track) {
     return (
       <div
-        className="lcd-panel flex flex-col items-center justify-center gap-2"
-        style={{ padding: '16px 20px', height: '100%', boxSizing: 'border-box' }}
+        className="lcd-screen flex flex-col items-center justify-center gap-3"
+        style={{ padding: '20px', height: '100%', boxSizing: 'border-box' }}
       >
-        <p
-          className="lcd-amber"
-          style={{ fontSize: '0.75rem', letterSpacing: '0.25em', textTransform: 'uppercase' }}
-        >
-          — No Track —
+        <p className="lcd-value-dim" style={{ fontSize: '1.45rem', letterSpacing: '0.08em' }}>
+          — NO TRACK —
         </p>
-        <p className="lcd-text" style={{ fontSize: '0.6rem', opacity: 0.4 }}>
-          Tap a pad to load
+        <p className="lcd-label" style={{ fontSize: '1rem', opacity: 0.5 }}>
+          TAP A PAD TO LOAD
         </p>
       </div>
     );
@@ -33,102 +31,108 @@ export function TrackDisplay({ track }: TrackDisplayProps) {
     ['Album', effective.album],
     ['Genre', effective.genre],
     ['Year', effective.year],
-    ['Track', effective.trackNumber],
-    ['Disc', effective.discNumber],
-    ['Alb. Artist', effective.albumArtist],
+    ['Track#', effective.trackNumber],
   ];
 
   return (
     <div
-      className="lcd-panel flex"
+      className="lcd-screen flex flex-col"
       style={{ height: '100%', boxSizing: 'border-box', overflow: 'hidden' }}
     >
-      {/* Cover art — 35% width */}
-      <div
-        style={{
-          width: '35%',
-          flexShrink: 0,
-          position: 'relative',
-          zIndex: 2,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '14px',
-          boxSizing: 'border-box',
-          gap: '10px',
-        }}
-      >
-        <div style={{ width: '100%', aspectRatio: '1', position: 'relative' }}>
-          {effective.coverArt ? (
-            <img
-              src={effective.coverArt.previewUrl}
-              alt={title}
-              className="art-vinyl object-cover"
-              style={{ width: '100%', height: '100%', display: 'block' }}
-            />
-          ) : (
-            <div
-              className="art-vinyl flex items-center justify-center"
-              style={{ width: '100%', height: '100%', background: '#0a1520' }}
-            >
-              <span
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '0.5rem',
-                  letterSpacing: '0.1em',
-                  textTransform: 'uppercase',
-                  color: '#2a4a5a',
-                }}
+      {/* Top section: art + metadata side by side */}
+      <div className="flex flex-1 min-h-0">
+        {/* Cover art — 35% width */}
+        <div
+          style={{
+            width: '35%',
+            flexShrink: 0,
+            position: 'relative',
+            zIndex: 4,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '14px',
+            boxSizing: 'border-box',
+            gap: '10px',
+          }}
+        >
+          <div style={{ width: '100%', aspectRatio: '1', position: 'relative' }}>
+            {effective.coverArt ? (
+              <img
+                src={effective.coverArt.previewUrl}
+                alt={title}
+                className="art-vinyl object-cover"
+                style={{ width: '100%', height: '100%', display: 'block' }}
+              />
+            ) : (
+              <div
+                className="art-vinyl flex items-center justify-center"
+                style={{ width: '100%', height: '100%', background: '#0a1a0a' }}
               >
-                No Art
-              </span>
+                <span className="lcd-value-dim" style={{ fontSize: '0.95rem' }}>
+                  NO ART
+                </span>
+              </div>
+            )}
+          </div>
+
+          {/* Decorative controls */}
+          <div className="flex items-center gap-2">
+            <div className="knob-small" />
+            <div className="knob-small" />
+            <div className="flex gap-1 ml-1">
+              <div className="micro-btn" />
+              <div className="micro-btn-red micro-btn" />
             </div>
-          )}
+          </div>
         </div>
 
-        {/* Decorative controls */}
-        <div className="flex items-center gap-2">
-          <div className="knob-small" />
-          <div className="knob-small" />
-          <div className="flex gap-1 ml-1">
-            <div className="micro-btn" />
-            <div className="micro-btn-red micro-btn" />
-          </div>
+        {/* Metadata — old-school LCD readout */}
+        <div
+          className="flex-1 min-w-0 flex flex-col overflow-y-auto"
+          style={{
+            position: 'relative',
+            zIndex: 4,
+            padding: '14px 16px 14px 0',
+            gap: '2px',
+            scrollbarWidth: 'none',
+          }}
+        >
+          {fields.map(([label, val]) => (
+            <div key={label} className="flex items-baseline gap-2 min-w-0">
+              <span
+                className="lcd-label"
+                style={{
+                  fontSize: '0.95rem',
+                  flexShrink: 0,
+                  width: '78px',
+                }}
+              >
+                {label}
+              </span>
+              <span
+                className={`truncate ${val ? 'lcd-value' : 'lcd-value-dim'}`}
+                style={{ fontSize: '1.38rem', lineHeight: 1.25, flex: 1, minWidth: 0 }}
+              >
+                {val || '—'}
+              </span>
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* Metadata — label: value on same line */}
+      {/* Waveform at bottom */}
       <div
-        className="flex-1 min-w-0 flex flex-col overflow-y-auto"
         style={{
+          flexShrink: 0,
+          padding: '0 14px 10px',
           position: 'relative',
-          zIndex: 2,
-          padding: '14px 16px 14px 0',
-          gap: '5px',
-          scrollbarWidth: 'none',
+          zIndex: 4,
+          borderTop: '1px solid #1a2a1a',
         }}
       >
-        {fields.map(([label, val]) => (
-          <div key={label} className="flex items-baseline gap-2 min-w-0">
-            <span
-              style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: '0.65rem',
-                color: '#4a7a8a',
-                textTransform: 'uppercase',
-                letterSpacing: '0.1em',
-                flexShrink: 0,
-                width: '80px',
-              }}
-            >
-              {label}
-            </span>
-            <span className="lcd-text truncate" style={{ fontSize: '0.95rem', lineHeight: 1.5, flex: 1, minWidth: 0 }}>
-              {val || '—'}
-            </span>
-          </div>
-        ))}
+        <Waveform file={track.file} color="#3a6a3a" height={28} />
       </div>
     </div>
   );

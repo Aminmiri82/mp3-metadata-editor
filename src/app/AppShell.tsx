@@ -279,7 +279,10 @@ export function AppShell() {
         <div className="flex items-center gap-3">
           <div className="knob-decor" />
           <div className="flex-1">
-            <p className="faceplate-label">Amin's</p>
+            <div className="flex items-center gap-2">
+              <p className="faceplate-label">Amin's</p>
+              <span className="led led-green led-breathe" style={{ width: '5px', height: '5px' }} />
+            </div>
             <h1
               style={{
                 fontFamily: 'var(--font-sans)',
@@ -297,7 +300,7 @@ export function AppShell() {
 
         {/* LCD status */}
         <div className="lcd-panel" style={{ padding: '6px 12px' }}>
-          <p className="lcd-text" style={{ fontSize: '0.62rem', lineHeight: 1.5 }}>
+          <p className="lcd-text" style={{ fontSize: '0.96rem', lineHeight: 1.35 }}>
             {isParsing
               ? 'Reading files…'
               : tracks.length === 0

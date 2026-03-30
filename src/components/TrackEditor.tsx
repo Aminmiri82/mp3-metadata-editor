@@ -272,22 +272,6 @@ function ProgramMode({
         </label>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <span className="led led-green" />
-            <p
-              style={{
-                fontFamily: 'var(--font-sans)',
-                fontSize: '0.72rem',
-                fontWeight: 700,
-                color: '#e8e4d8',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {trackTitle}
-            </p>
-          </div>
-          <div className="flex items-center gap-2" style={{ marginTop: '2px' }}>
             <span className={`led ${effective.coverArt ? 'led-cyan' : 'led-dim'}`} />
             <span className="faceplate-label">Cover Art</span>
             {hasOverride('coverArt') && (
@@ -348,7 +332,7 @@ function ProgramMode({
                       padding: 0,
                     }}
                   >
-                    ✕ clear
+                    ✕ reset
                   </button>
                 )}
               </div>
