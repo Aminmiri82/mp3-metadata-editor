@@ -3,6 +3,40 @@ import MP3Tag from 'mp3tag.js';
 import type { MP3TagTags } from 'mp3tag.js/types/tags';
 import type { ExportResult, TrackRecord } from './types';
 import { mapWithConcurrency } from './concurrency';
+import { stripMp3Extension } from './metadata';
+
+function sanitizeFileStem(input: string) {
+  const normalized = input
+    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/\.+$/g, '');
+
+  return normalized || 'untitled-track';
+}
+
+export function buildOutputFileName(track: TrackRecord) {
+  const stem = sanitizeFileStem(track.effective.title || stripMp3Extension(track.original.fileName));
+  return `${stem}.mp3`;
+}
+
+function dedupeFileName(fileName: string, usedNames: Map<string, number>) {
+  const dotIndex = fileName.lastIndexOf('.');
+  const base = dotIndex >= 0 ? fileName.slice(0, dotIndex) : fileName;
+  const extension = dotIndex >= 0 ? fileName.slice(dotIndex) : '';
+  const normalizedKey = fileName.toLowerCase();
+  const currentCount = usedNames.get(normalizedKey) ?? 0;
+
+  if (currentCount === 0) {
+    usedNames.set(normalizedKey, 1);
+    return fileName;
+  }
+
+  const nextCount = currentCount + 1;
+  const deduped = `${base} (${nextCount})${extension}`;
+  usedNames.set(normalizedKey, nextCount);
+  return deduped;
+}
 
 function buildTagPayload(track: TrackRecord): MP3TagTags {
   const { effective } = track;
@@ -21,6 +55,30 @@ function buildTagPayload(track: TrackRecord): MP3TagTags {
 
   if (effective.albumArtist) {
     v2.TPE2 = effective.albumArtist;
+  }
+
+  if (effective.title) {
+    v2.TIT2 = effective.title;
+  }
+
+  if (effective.artist) {
+    v2.TPE1 = effective.artist;
+  }
+
+  if (effective.album) {
+    v2.TALB = effective.album;
+  }
+
+  if (effective.year) {
+    v2.TYER = effective.year;
+  }
+
+  if (effective.genre) {
+    v2.TCON = effective.genre;
+  }
+
+  if (effective.trackNumber) {
+    v2.TRCK = effective.trackNumber;
   }
 
   if (effective.discNumber) {
@@ -59,13 +117,13 @@ export async function writeTrackToBuffer(track: TrackRecord) {
   mp3tag.tags = buildTagPayload(track);
   const output = mp3tag.save({
     id3v1: {
-      include: false,
+      include: true,
       encoding: 'utf-8'
     },
     id3v2: {
       include: true,
-      version: 4,
-      padding: 1024,
+      version: 3,
+      padding: 2048,
       encoding: 'utf-8',
       unsupported: false,
       unsynch: false
@@ -91,8 +149,9 @@ function buildZipName() {
 
 export async function exportTracksToZip(tracks: TrackRecord[]): Promise<ExportResult> {
   const zip = new JSZip();
+  const usedNames = new Map<string, number>();
   const rendered = await mapWithConcurrency(tracks, 2, async (track) => ({
-    fileName: track.original.fileName,
+    fileName: dedupeFileName(buildOutputFileName(track), usedNames),
     buffer: await writeTrackToBuffer(track)
   }));
 
