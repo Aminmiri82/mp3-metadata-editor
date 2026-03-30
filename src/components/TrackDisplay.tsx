@@ -126,7 +126,7 @@ export function TrackDisplay({ track }: TrackDisplayProps) {
       <div
         style={{
           flexShrink: 0,
-          padding: '0 14px 10px',
+          padding: '6px 14px 10px',
           position: 'relative',
           zIndex: 4,
           borderTop: '1px solid #1a2a1a',

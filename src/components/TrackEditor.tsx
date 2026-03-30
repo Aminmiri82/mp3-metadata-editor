@@ -28,7 +28,6 @@ const PROGRAM_FIELDS: Array<{
   placeholder: string;
   textarea?: boolean;
 }> = [
-  { key: 'title',       label: 'Title',       placeholder: 'Track title' },
   { key: 'artist',      label: 'Artist',      placeholder: 'Artist name' },
   { key: 'album',       label: 'Album',       placeholder: 'Album title' },
   { key: 'albumArtist', label: 'Alb. Artist', placeholder: 'Album artist' },
@@ -44,7 +43,6 @@ const MASTER_FIELDS: Array<{
   label: string;
   placeholder: string;
 }> = [
-  { key: 'album',       label: 'Album',       placeholder: 'Apply to all tracks' },
   { key: 'artist',      label: 'Artist',      placeholder: 'Apply to all tracks' },
   { key: 'albumArtist', label: 'Alb. Artist', placeholder: 'Compilations' },
   { key: 'year',        label: 'Year',        placeholder: '2026' },
@@ -137,7 +135,7 @@ export function TrackEditor({
       </div>
 
       {/* ── Panel content ── */}
-      <div className="flex-1 overflow-y-auto" style={{ scrollbarWidth: 'thin', scrollbarColor: '#3a3a40 transparent', minHeight: 0 }}>
+      <div className="flex-1 overflow-y-auto" style={{ scrollbarWidth: 'thin', scrollbarColor: '#3a3a40 transparent', minHeight: 0, padding: '4px 4px 0', margin: '-4px -4px 0' }}>
         {mode === 'program' ? (
           <ProgramMode
             hasTrack={hasTrack}
@@ -212,8 +210,8 @@ function ProgramMode({
 
   return (
     <div className="flex flex-col gap-2">
-      {/* Track title + cover art row */}
-      <div className="flex items-center gap-3" style={{ marginBottom: '4px' }}>
+      {/* Cover art + Title inline */}
+      <div className="flex items-start gap-3" style={{ marginBottom: '2px' }}>
         <label
           style={{ cursor: 'pointer', position: 'relative', flexShrink: 0, borderRadius: '50%' }}
           title="Click to change cover art"
@@ -229,12 +227,12 @@ function ProgramMode({
               src={effective.coverArt.previewUrl}
               alt="Track cover"
               className="art-vinyl object-cover"
-              style={{ width: '48px', height: '48px' }}
+              style={{ width: '54px', height: '54px' }}
             />
           ) : (
             <div
               className="art-vinyl flex items-center justify-center"
-              style={{ width: '48px', height: '48px', background: '#141418' }}
+              style={{ width: '54px', height: '54px', background: '#141418' }}
             >
               <span className="faceplate-label" style={{ color: '#3a3830', fontSize: '0.36rem' }}>
                 No Art
@@ -270,32 +268,62 @@ function ProgramMode({
             </span>
           </div>
         </label>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <span className={`led ${effective.coverArt ? 'led-cyan' : 'led-dim'}`} />
-            <span className="faceplate-label">Cover Art</span>
-            {hasOverride('coverArt') && (
-              <button
-                type="button"
-                onClick={() => onClearField('coverArt')}
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '0.44rem',
-                  fontWeight: 700,
-                  letterSpacing: '0.12em',
-                  textTransform: 'uppercase',
-                  color: '#c4a44a',
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  padding: 0,
-                  marginLeft: 'auto',
-                }}
-              >
-                ✕ clear
-              </button>
-            )}
+        <div className="min-w-0 flex-1" style={{ paddingTop: '4px' }}>
+          <div className="flex items-center justify-between" style={{ marginBottom: '2px' }}>
+            <label htmlFor="prog-title" className="faceplate-label">
+              Title
+            </label>
+            <div className="flex items-center gap-2">
+              {hasOverride('coverArt') && (
+                <button
+                  type="button"
+                  onClick={() => onClearField('coverArt')}
+                  style={{
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '0.44rem',
+                    fontWeight: 700,
+                    letterSpacing: '0.12em',
+                    textTransform: 'uppercase',
+                    color: '#c4a44a',
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    padding: 0,
+                  }}
+                >
+                  ✕ art
+                </button>
+              )}
+              {hasOverride('title') && (
+                <button
+                  type="button"
+                  onClick={() => onClearField('title')}
+                  style={{
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '0.5rem',
+                    fontWeight: 700,
+                    letterSpacing: '0.15em',
+                    textTransform: 'uppercase',
+                    color: '#c4a44a',
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    padding: 0,
+                  }}
+                >
+                  ✕ reset
+                </button>
+              )}
+            </div>
           </div>
+          <input
+            id="prog-title"
+            value={effective.title as string}
+            onChange={(e) => onTextChange('title', e.target.value)}
+            placeholder="Track title"
+            className="recessed-input w-full"
+            style={{ padding: '5px 8px' }}
+          />
         </div>
       </div>
 
@@ -396,8 +424,8 @@ function MasterMode({
 }: MasterModeProps) {
   return (
     <div className="flex flex-col gap-2">
-      {/* Cover art — top, matching Program mode layout */}
-      <div className="flex items-center gap-3" style={{ marginBottom: '4px' }}>
+      {/* Cover art + Album inline */}
+      <div className="flex items-start gap-3" style={{ marginBottom: '2px' }}>
         <label
           style={{ cursor: 'pointer', position: 'relative', flexShrink: 0, borderRadius: '50%' }}
           title="Click to load default cover"
@@ -413,12 +441,12 @@ function MasterMode({
               src={defaults.coverArt.previewUrl}
               alt="Default cover"
               className="art-vinyl object-cover"
-              style={{ width: '48px', height: '48px' }}
+              style={{ width: '54px', height: '54px' }}
             />
           ) : (
             <div
               className="art-vinyl"
-              style={{ width: '48px', height: '48px', background: '#0e0e12' }}
+              style={{ width: '54px', height: '54px', background: '#0e0e12' }}
             />
           )}
           <div
@@ -450,43 +478,25 @@ function MasterMode({
             </span>
           </div>
         </label>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <span className={`led ${defaults.coverArt ? 'led-amber' : 'led-dim'}`} />
-            <span className="faceplate-label">Default Cover</span>
-            {defaults.coverArt && (
-              <button
-                type="button"
-                onClick={onClearDefaultCover}
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '0.44rem',
-                  fontWeight: 700,
-                  letterSpacing: '0.12em',
-                  textTransform: 'uppercase',
-                  color: '#c4a44a',
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  padding: 0,
-                  marginLeft: 'auto',
-                }}
-              >
-                ✕ clear
-              </button>
-            )}
+        <div className="min-w-0 flex-1" style={{ paddingTop: '4px' }}>
+          <div className="flex items-center justify-between" style={{ marginBottom: '2px' }}>
+            <label htmlFor="master-album" className="faceplate-label">
+              Album
+            </label>
           </div>
-          <p
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '0.48rem',
-              color: '#5a5850',
-              lineHeight: 1.5,
-              marginTop: '4px',
-            }}
-          >
-            Defaults apply to tracks without a per-track override.
-          </p>
+          <input
+            id="master-album"
+            value={(defaults.album as string | undefined) ?? ''}
+            onChange={(e) =>
+              onDefaultTextChange(
+                'album',
+                e.target.value.trim() === '' ? undefined : e.target.value
+              )
+            }
+            placeholder="Apply to all tracks"
+            className="recessed-input w-full"
+            style={{ padding: '5px 8px' }}
+          />
         </div>
       </div>
 

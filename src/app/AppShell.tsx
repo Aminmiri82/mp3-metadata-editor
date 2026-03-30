@@ -280,7 +280,7 @@ export function AppShell() {
           <div className="knob-decor" />
           <div className="flex-1">
             <div className="flex items-center gap-2">
-              <p className="faceplate-label">Amin's</p>
+              <p className="faceplate-label">Yara's</p>
               <span className="led led-green led-breathe" style={{ width: '5px', height: '5px' }} />
             </div>
             <h1

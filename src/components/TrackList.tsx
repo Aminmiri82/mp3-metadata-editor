@@ -63,6 +63,8 @@ export function TrackList({
           overflowY: 'auto',
           scrollbarWidth: 'thin',
           scrollbarColor: '#3a3a40 transparent',
+          padding: '4px 4px 4px 4px',
+          margin: '-4px -4px -4px -4px',
           ...(isDragActive
             ? { outline: '2px dashed #7ab8d4', outlineOffset: '6px', borderRadius: '8px' }
             : {}),
