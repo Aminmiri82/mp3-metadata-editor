@@ -215,6 +215,11 @@ textarea {
   box-shadow: 0 0 5px #4a8a6a, 0 0 10px rgba(74, 138, 106, 0.3);
 }
 
+.led-cyan {
+  background: #7ab8d4;
+  box-shadow: 0 0 5px #7ab8d4, 0 0 10px rgba(122, 184, 212, 0.3);
+}
+
 .led-dim {
   background: #2a2a2e;
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
@@ -295,6 +300,8 @@ textarea {
 
 .screw-tl { left: 9px; }
 .screw-tr { right: 9px; }
+.screw-bl { left: 9px; bottom: 9px; top: auto; }
+.screw-br { right: 9px; bottom: 9px; top: auto; }
 
 /* ── MPC Pad ──────────────────────────────────────── */
 .mpc-pad {
@@ -312,7 +319,8 @@ textarea {
     0 5px 12px rgba(0, 0, 0, 0.7),
     0 2px 4px rgba(0, 0, 0, 0.5);
   overflow: hidden;
-  aspect-ratio: 1;
+  min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -384,7 +392,7 @@ textarea {
 
 /* Empty / unloaded pad */
 .mpc-pad-empty {
-  cursor: default;
+  cursor: pointer;
   background: #19191c;
   border-color: #222226;
   box-shadow:
@@ -429,4 +437,40 @@ textarea {
     0 0 0 1px rgba(196, 164, 74, 0.1),
     0 0 20px rgba(196, 164, 74, 0.06),
     0 8px 32px rgba(0, 0, 0, 0.6);
+}
+
+/* ── MPC Chassis container ────────────────────────── */
+.mpc-chassis {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto 1fr;
+  gap: 20px;
+  padding: 24px;
+  background: #1e1e22;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      transparent, transparent 1px,
+      rgba(255, 255, 255, 0.008) 1px,
+      rgba(255, 255, 255, 0.008) 2px
+    );
+  min-height: 100vh;
+  position: relative;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+}
+
+/* ── Knob decoration ──────────────────────────────── */
+.knob-decor {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: radial-gradient(circle at 35% 35%, #3a3a40, #1a1a1e);
+  border: 2px solid #0e0e12;
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.06),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.5),
+    0 2px 8px rgba(0, 0, 0, 0.7);
 }
