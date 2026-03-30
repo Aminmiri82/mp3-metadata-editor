@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
+import { sfxClick, sfxSlide, sfxTick } from '../lib/useSfx';
 
 const FN_KEYS = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6'] as const;
 
@@ -19,6 +20,8 @@ export function DecorControls() {
   const faderRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
   const knobDrag = useRef<{ idx: number; startY: number; startAngle: number } | null>(null);
+  const lastTickAngle = useRef(0);
+  const lastSlidePos = useRef(35);
 
   const handleFaderMove = useCallback((clientX: number) => {
     const track = faderRef.current;
@@ -26,6 +29,10 @@ export function DecorControls() {
     const rect = track.getBoundingClientRect();
     const pct = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
     setFaderPos(pct);
+    if (Math.abs(pct - lastSlidePos.current) >= 3) {
+      lastSlidePos.current = pct;
+      sfxSlide();
+    }
   }, []);
 
   useEffect(() => {
@@ -33,11 +40,16 @@ export function DecorControls() {
       if (dragging.current) handleFaderMove(e.clientX);
       if (knobDrag.current) {
         const delta = knobDrag.current.startY - e.clientY;
+        const nextAngle = knobDrag.current.startAngle + delta * 2;
         setKnobAngles((prev) => {
           const next = [...prev];
-          next[knobDrag.current!.idx] = knobDrag.current!.startAngle + delta * 2;
+          next[knobDrag.current!.idx] = nextAngle;
           return next;
         });
+        if (Math.abs(nextAngle - lastTickAngle.current) >= 8) {
+          lastTickAngle.current = nextAngle;
+          sfxTick();
+        }
       }
     };
     const onUp = () => {
@@ -53,6 +65,7 @@ export function DecorControls() {
   }, [handleFaderMove]);
 
   const handleTransport = (id: string) => {
+    sfxClick();
     if (id === 'stop') {
       setActiveTransport(null);
     } else {
@@ -61,11 +74,13 @@ export function DecorControls() {
   };
 
   const flashFn = (key: string) => {
+    sfxClick();
     setPressedFn(key);
     setTimeout(() => setPressedFn(null), 150);
   };
 
   const flashMicro = (idx: number) => {
+    sfxClick();
     setPressedMicro(idx);
     setTimeout(() => setPressedMicro(null), 120);
   };
@@ -111,6 +126,7 @@ export function DecorControls() {
               style={{ transform: `rotate(${angle}deg)` }}
               onMouseDown={(e) => {
                 knobDrag.current = { idx: i, startY: e.clientY, startAngle: angle };
+                lastTickAngle.current = angle;
               }}
             />
           ))}

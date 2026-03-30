@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { sfxClick } from '../lib/useSfx';
 import type { BatchDefaults, EditableTagFields, TrackOverrides } from '../lib/types';
 
 type TrackEditorProps = {
@@ -73,7 +74,7 @@ export function TrackEditor({
         <button
           type="button"
           data-testid="mode-program"
-          onClick={() => setMode('program')}
+          onClick={() => { sfxClick(); setMode('program'); }}
           className="flex-1 flex items-center justify-center gap-2 rounded border font-bold transition-all duration-100"
           style={{
             padding: '10px 8px',
@@ -104,7 +105,7 @@ export function TrackEditor({
         <button
           type="button"
           data-testid="mode-master"
-          onClick={() => setMode('master')}
+          onClick={() => { sfxClick(); setMode('master'); }}
           className="flex-1 flex items-center justify-center gap-2 rounded border font-bold transition-all duration-100"
           style={{
             padding: '10px 8px',

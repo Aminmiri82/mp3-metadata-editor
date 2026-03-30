@@ -1,3 +1,5 @@
+import { useKnob } from '../lib/useKnob';
+import { sfxClick } from '../lib/useSfx';
 import type { TrackRecord } from '../lib/types';
 import { Waveform } from './Waveform';
 
@@ -6,6 +8,9 @@ type TrackDisplayProps = {
 };
 
 export function TrackDisplay({ track }: TrackDisplayProps) {
+  const knobA = useKnob(180);
+  const knobB = useKnob(90);
+
   if (!track) {
     return (
       <div
@@ -79,11 +84,19 @@ export function TrackDisplay({ track }: TrackDisplayProps) {
 
           {/* Decorative controls */}
           <div className="flex items-center gap-2">
-            <div className="knob-small" />
-            <div className="knob-small" />
+            <div
+              className="knob-small knob-interactive"
+              style={{ transform: `rotate(${knobA.angle}deg)` }}
+              onMouseDown={knobA.onMouseDown}
+            />
+            <div
+              className="knob-small knob-interactive"
+              style={{ transform: `rotate(${knobB.angle}deg)` }}
+              onMouseDown={knobB.onMouseDown}
+            />
             <div className="flex gap-1 ml-1">
-              <div className="micro-btn" />
-              <div className="micro-btn-red micro-btn" />
+              <button type="button" className="micro-btn" onMouseDown={sfxClick} />
+              <button type="button" className="micro-btn-red micro-btn" onMouseDown={sfxClick} />
             </div>
           </div>
         </div>

@@ -6,6 +6,8 @@ import { TrackDisplay } from '../components/TrackDisplay';
 import { TrackEditor } from '../components/TrackEditor';
 import { TrackList } from '../components/TrackList';
 import { fileToArtworkValue, revokeArtworkValue } from '../lib/artwork';
+import { useKnob } from '../lib/useKnob';
+import { sfxClick } from '../lib/useSfx';
 import { mapWithConcurrency } from '../lib/concurrency';
 import { exportTracksToZip } from '../lib/export';
 import {
@@ -38,6 +40,7 @@ function isLikelySafari() {
 }
 
 export function AppShell() {
+  const brandKnob = useKnob(0);
   const [defaults, setDefaults] = useState<BatchDefaults>({});
   const [tracks, setTracks] = useState<TrackRecord[]>([]);
   const [isParsing, setIsParsing] = useState(false);
@@ -277,7 +280,11 @@ export function AppShell() {
       <div className="panel flex flex-col" style={{ padding: '12px 14px', overflow: 'hidden', minHeight: 0, gap: '10px' }}>
         {/* Brand row */}
         <div className="flex items-center gap-3">
-          <div className="knob-decor" />
+          <div
+            className="knob-decor knob-interactive"
+            style={{ transform: `rotate(${brandKnob.angle}deg)` }}
+            onMouseDown={brandKnob.onMouseDown}
+          />
           <div className="flex-1">
             <div className="flex items-center gap-2">
               <p className="faceplate-label">Yara's</p>
@@ -315,7 +322,7 @@ export function AppShell() {
         <div className="flex items-center gap-2 mt-auto">
           <button
             type="button"
-            onClick={handleClearBatch}
+            onClick={() => { sfxClick(); handleClearBatch(); }}
             disabled={tracks.length === 0 || isExporting}
             className="rubber-pad flex items-center gap-2 bg-[#2e2e34] font-semibold text-[#9a9890] hover:text-ink disabled:opacity-35"
             style={{ padding: '6px 12px', fontSize: '0.68rem' }}
@@ -325,7 +332,7 @@ export function AppShell() {
           </button>
           <button
             type="button"
-            onClick={handleExport}
+            onClick={() => { sfxClick(); handleExport(); }}
             disabled={tracks.length === 0 || isExporting}
             className="rubber-pad flex items-center gap-2 bg-[#1e3828] font-bold text-forest hover:text-[#6ab88a] disabled:opacity-35"
             style={{ padding: '6px 12px', fontSize: '0.68rem' }}

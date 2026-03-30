@@ -1,4 +1,5 @@
 import type { TrackRecord } from '../lib/types';
+import { sfxPadTap } from '../lib/useSfx';
 
 type TrackCardProps = {
   track: TrackRecord;
@@ -27,7 +28,7 @@ export function TrackCard({ track, index, isSelected, onSelect }: TrackCardProps
   const coverArt = track.effective.coverArt;
 
   return (
-    <button type="button" className={padClass} onClick={onSelect}>
+    <button type="button" className={padClass} onClick={() => { sfxPadTap(); onSelect(); }}>
       <span className="pad-number">{String(index + 1).padStart(2, '0')}</span>
 
       {/* Status LED */}
