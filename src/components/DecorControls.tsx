@@ -72,24 +72,29 @@ function LabeledBtn({
 }
 
 /* ── D-Pad navigation ───────────────────────────────── */
-function DPad() {
-  const flash = () => sfxClick();
+export type DpadDirection = 'up' | 'down' | 'left' | 'right' | 'ok';
+
+function DPad({ onPress }: { onPress?: (dir: DpadDirection) => void }) {
+  const fire = (dir: DpadDirection) => {
+    sfxClick();
+    onPress?.(dir);
+  };
 
   return (
     <div className="dpad">
-      <button type="button" className="dpad-btn dpad-up" onMouseDown={flash}>
+      <button type="button" className="dpad-btn dpad-up" onMouseDown={() => fire('up')}>
         <span className="dpad-arrow dpad-arrow-up" />
       </button>
-      <button type="button" className="dpad-btn dpad-left" onMouseDown={flash}>
+      <button type="button" className="dpad-btn dpad-left" onMouseDown={() => fire('left')}>
         <span className="dpad-arrow dpad-arrow-left" />
       </button>
-      <button type="button" className="dpad-ok" onMouseDown={flash}>
+      <button type="button" className="dpad-ok" onMouseDown={() => fire('ok')}>
         OK
       </button>
-      <button type="button" className="dpad-btn dpad-right" onMouseDown={flash}>
+      <button type="button" className="dpad-btn dpad-right" onMouseDown={() => fire('right')}>
         <span className="dpad-arrow dpad-arrow-right" />
       </button>
-      <button type="button" className="dpad-btn dpad-down" onMouseDown={flash}>
+      <button type="button" className="dpad-btn dpad-down" onMouseDown={() => fire('down')}>
         <span className="dpad-arrow dpad-arrow-down" />
       </button>
     </div>
@@ -100,11 +105,12 @@ function DPad() {
 type DecorControlsProps = {
   displayMode: DisplayMode;
   onDisplayModeChange: (mode: DisplayMode) => void;
+  onDpadPress?: (direction: DpadDirection) => void;
 };
 
 /* ── Main component ─────────────────────────────────── */
 
-export function DecorControls({ displayMode, onDisplayModeChange }: DecorControlsProps) {
+export function DecorControls({ displayMode, onDisplayModeChange, onDpadPress }: DecorControlsProps) {
   const [faderPos, setFaderPos] = useState(35);
   const [activeTransport, setActiveTransport] = useState<string | null>(null);
   const [pressedFn, setPressedFn] = useState<string | null>(null);
@@ -230,7 +236,7 @@ export function DecorControls({ displayMode, onDisplayModeChange }: DecorControl
         </div>
 
         <div className="flex-1 flex justify-center">
-          <DPad />
+          <DPad onPress={onDpadPress} />
         </div>
 
         <div className="flex gap-1">

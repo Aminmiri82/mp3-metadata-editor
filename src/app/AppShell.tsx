@@ -11,12 +11,13 @@ import { TrackList } from '../components/TrackList';
 import { EMPTY_EDITABLE_FIELDS } from '../lib/metadata';
 import { useTrackStore } from '../lib/useTrackStore';
 import { useKnob } from '../lib/useKnob';
-import { useState } from 'react';
-import type { DisplayMode } from '../lib/types';
+import { useCallback, useRef, useState } from 'react';
+import type { BatchDefaults, CatalogTerminalHandle, DisplayMode } from '../lib/types';
 
 export function AppShell() {
   const brandKnob = useKnob(0);
   const [displayMode, setDisplayMode] = useState<DisplayMode>('main');
+  const catalogRef = useRef<CatalogTerminalHandle>(null);
   const {
     clearDefaultCover,
     defaultCoverName,
@@ -25,6 +26,8 @@ export function AppShell() {
     handleClearTrackField,
     handleDefaultCoverChange,
     handleDefaultTextChange,
+    mergeBatchDefaults,
+    applyCatalogMetadata,
     handleDropFiles,
     handleExport,
     handleResetTrack,
@@ -39,6 +42,18 @@ export function AppShell() {
     tracks,
   } = useTrackStore();
 
+  const handleCatalogApply = useCallback(
+    (newDefaults: Partial<BatchDefaults>, titleMap: Map<string, string>) => {
+      applyCatalogMetadata(newDefaults, titleMap);
+      setDisplayMode('main');
+    },
+    [applyCatalogMetadata],
+  );
+
+  const handleCatalogExit = useCallback(() => {
+    setDisplayMode('main');
+  }, []);
+
   return (
     <div className="mpc-chassis">
       <ChassisScrews />
@@ -50,7 +65,11 @@ export function AppShell() {
       <div className="panel flex flex-col" style={{ padding: '12px 14px', overflowX: 'hidden', overflowY: 'auto', minHeight: 0, gap: '10px' }}>
         <BrandHeader knobAngle={brandKnob.angle} onKnobMouseDown={brandKnob.onMouseDown} />
         <LcdStatus isParsing={isParsing} trackCount={tracks.length} />
-        <DecorControls displayMode={displayMode} onDisplayModeChange={setDisplayMode} />
+        <DecorControls
+          displayMode={displayMode}
+          onDisplayModeChange={setDisplayMode}
+          onDpadPress={(dir) => catalogRef.current?.handleDpad(dir)}
+        />
         <ActionButtons
           hasTrack={tracks.length > 0}
           isExporting={isExporting}
@@ -59,7 +78,14 @@ export function AppShell() {
         />
       </div>
 
-      <TrackDisplay track={selectedTrack} displayMode={displayMode} />
+      <TrackDisplay
+        track={selectedTrack}
+        tracks={tracks}
+        displayMode={displayMode}
+        onCatalogApply={handleCatalogApply}
+        onCatalogExit={handleCatalogExit}
+        catalogRef={catalogRef}
+      />
 
       <div className="section-panel flex flex-col" style={{ padding: '14px', overflow: 'hidden', minHeight: 0 }}>
         {notices.length > 0 && (
@@ -85,6 +111,7 @@ export function AppShell() {
           selectedTrack?.original.fileName.replace(/\.mp3$/i, '') ||
           ''
         }
+        fileName={selectedTrack?.original.fileName ?? ''}
         effective={selectedTrack?.effective ?? EMPTY_EDITABLE_FIELDS}
         overrides={selectedTrack?.overrides ?? {}}
         onTextChange={(key, value) =>

@@ -7,6 +7,7 @@ type TrackEditorProps = ProgramModeProps & MasterModeProps;
 export function TrackEditor({
   hasTrack,
   trackTitle,
+  fileName,
   effective,
   overrides,
   onTextChange,
@@ -95,6 +96,7 @@ export function TrackEditor({
           <ProgramMode
             hasTrack={hasTrack}
             trackTitle={trackTitle}
+            fileName={fileName}
             effective={effective}
             overrides={overrides}
             onTextChange={onTextChange}

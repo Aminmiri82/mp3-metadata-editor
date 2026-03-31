@@ -104,6 +104,31 @@ export function useTrackStore() {
     replaceDefaults({ ...defaults, [key]: value });
   }
 
+  function mergeBatchDefaults(partial: Partial<BatchDefaults>) {
+    replaceDefaults({ ...defaults, ...partial });
+  }
+
+  function applyCatalogMetadata(
+    newDefaults: Partial<BatchDefaults>,
+    titleMap: Map<string, string>,
+  ) {
+    const mergedDefaults: BatchDefaults = { ...defaults, ...newDefaults };
+    setDefaults(mergedDefaults);
+    setTracks((current) =>
+      current.map((track) => {
+        const newTitle = titleMap.get(track.id);
+        const overrides = newTitle
+          ? { ...track.overrides, title: newTitle }
+          : track.overrides;
+        return {
+          ...track,
+          overrides,
+          effective: computeEffectiveFields(track.original, overrides, mergedDefaults),
+        };
+      }),
+    );
+  }
+
   async function handleDefaultCoverChange(file: File | null) {
     if (!file) return;
     if (!SUPPORTED_COVER_MIME_TYPES.has(file.type)) {
@@ -275,6 +300,8 @@ export function useTrackStore() {
     handleClearTrackField,
     handleDefaultCoverChange,
     handleDefaultTextChange,
+    mergeBatchDefaults,
+    applyCatalogMetadata,
     handleDropFiles,
     handleExport,
     handleResetTrack,

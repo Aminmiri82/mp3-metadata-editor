@@ -207,3 +207,51 @@
 .lcd-screen .lcd-value {
   animation: lcd-flicker 0.25s ease-in-out infinite;
 }
+
+/* ── Catalog terminal styles ───────────────────────── */
+
+@keyframes cursor-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.lcd-cursor {
+  display: inline;
+  animation: cursor-blink 0.7s step-end infinite;
+  color: #8aba7a;
+  text-shadow: 0 0 4px rgba(138, 186, 122, 0.5);
+}
+
+.lcd-line {
+  font-family: "VT323Local", monospace !important;
+  font-size: 1.05rem;
+  line-height: 1.35;
+  padding: 0 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  position: relative;
+  z-index: 4;
+}
+
+.lcd-line-selected {
+  color: #aadaa0 !important;
+  text-shadow: 0 0 6px rgba(170, 218, 160, 0.5);
+  background: rgba(40, 80, 40, 0.15);
+}
+
+.lcd-line-warn {
+  color: #c4a44a !important;
+  text-shadow: 0 0 6px rgba(196, 164, 74, 0.4);
+}
+
+.lcd-hint {
+  font-family: "VT323Local", monospace !important;
+  color: #2a4a2a;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-align: right;
+  padding: 4px 10px;
+  position: relative;
+  z-index: 4;
+}

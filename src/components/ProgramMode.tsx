@@ -4,6 +4,7 @@ import { CoverArtPicker } from './CoverArtPicker';
 export type ProgramModeProps = {
   hasTrack: boolean;
   trackTitle: string;
+  fileName: string;
   effective: EditableTagFields;
   overrides: TrackOverrides;
   onTextChange: (key: Exclude<keyof EditableTagFields, 'coverArt'>, value: string) => void;
@@ -28,6 +29,7 @@ const PROGRAM_FIELDS: Array<{
 export function ProgramMode({
   hasTrack,
   trackTitle: _trackTitle,
+  fileName,
   effective,
   overrides,
   onTextChange,
@@ -125,6 +127,23 @@ export function ProgramMode({
             className="recessed-input w-full"
             style={{ padding: '4px 8px' }}
           />
+          {fileName && (
+            <div
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.42rem',
+                letterSpacing: '0.06em',
+                color: '#3a3830',
+                marginTop: '2px',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+              }}
+              title={fileName}
+            >
+              {fileName}
+            </div>
+          )}
         </div>
       </div>
 

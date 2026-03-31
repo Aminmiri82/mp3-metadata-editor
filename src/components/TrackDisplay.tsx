@@ -1,10 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import type { DisplayMode, TrackRecord } from '../lib/types';
+import type { BatchDefaults, CatalogTerminalHandle, DisplayMode, TrackRecord } from '../lib/types';
 import { Waveform } from './Waveform';
+import { CatalogTerminal } from './CatalogTerminal';
 
 type TrackDisplayProps = {
   track: TrackRecord | null;
+  tracks: TrackRecord[];
   displayMode: DisplayMode;
+  onCatalogApply: (defaults: Partial<BatchDefaults>, titleMap: Map<string, string>) => void;
+  onCatalogExit: () => void;
+  catalogRef: React.RefObject<CatalogTerminalHandle | null>;
 };
 
 type BootStage = 'dark' | 'flicker' | 'init' | 'ready' | 'done';
@@ -63,7 +68,7 @@ function AnimatedMeter({ label, baseLevel }: { label: string; baseLevel: number 
   );
 }
 
-export function TrackDisplay({ track, displayMode }: TrackDisplayProps) {
+export function TrackDisplay({ track, tracks, displayMode, onCatalogApply, onCatalogExit, catalogRef }: TrackDisplayProps) {
   const [boot, setBoot] = useState<BootStage>(() => (booted ? 'done' : 'dark'));
 
   useEffect(() => {
@@ -99,6 +104,44 @@ export function TrackDisplay({ track, displayMode }: TrackDisplayProps) {
             SYSTEM READY
           </p>
         )}
+      </div>
+    );
+  }
+
+  if (displayMode === 'catalog') {
+    return (
+      <div
+        className="lcd-screen flex flex-col"
+        style={{ height: '100%', boxSizing: 'border-box', overflow: 'hidden' }}
+      >
+        {/* Status bar */}
+        <div
+          className="flex items-center justify-between"
+          style={{
+            padding: '6px 14px 4px',
+            borderBottom: '1px solid #0e1e0e',
+            flexShrink: 0,
+            position: 'relative',
+            zIndex: 4,
+          }}
+        >
+          <span className="lcd-label" style={{ fontSize: '0.72rem', letterSpacing: '0.14em' }}>
+            CATALOG
+          </span>
+          <span className="lcd-value" style={{ fontSize: '0.72rem', letterSpacing: '0.1em' }}>
+          </span>
+          <span className="lcd-label" style={{ fontSize: '0.72rem', letterSpacing: '0.1em' }}>
+            {tracks.length} FILES
+          </span>
+        </div>
+        <div style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
+          <CatalogTerminal
+            ref={catalogRef}
+            tracks={tracks}
+            onApply={onCatalogApply}
+            onExit={onCatalogExit}
+          />
+        </div>
       </div>
     );
   }

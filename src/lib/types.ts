@@ -90,6 +90,37 @@ export const EDITABLE_TEXT_KEYS: Array<Exclude<keyof EditableTagFields, 'coverAr
   'discNumber'
 ];
 
+/* ── MusicBrainz catalog types ─────────────────────── */
+
+export type MBReleaseSearchResult = {
+  id: string;
+  title: string;
+  artistCredit: string;
+  date: string;
+  country: string;
+  trackCount: number;
+  primaryType: string;
+};
+
+export type MBTrack = {
+  position: number;
+  title: string;
+  artistCredit: string;
+};
+
+export type MBReleaseDetail = {
+  id: string;
+  title: string;
+  artistCredit: string;
+  date: string;
+  genres: string[];
+  tracks: MBTrack[];
+};
+
+export type CatalogTerminalHandle = {
+  handleDpad: (direction: 'up' | 'down' | 'left' | 'right' | 'ok') => void;
+};
+
 export const SUPPORTED_COVER_MIME_TYPES = new Set([
   'image/jpeg',
   'image/png',

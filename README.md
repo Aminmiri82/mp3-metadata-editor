@@ -28,6 +28,7 @@ The MPC60, released in 1988, was the first non-linear drum machine with 16-bit s
 
 - **4×4 Pad Grid** - Drop MP3s onto the pads, tap to edit
 - **Batch Defaults** - Set album, artist, album artist, year, genre, and cover art once, apply to all tracks
+- **Catalog Mode** - Search MusicBrainz for album metadata and auto-fill everything: album, artist, year, genre, and fuzzy-matched track titles. All from a retro terminal UI with D-pad navigation
 - **Live Waveforms** - Visualize each track with waveforms decoded via the Web Audio API
 - **Export to ZIP** - Clean download with files renamed to their effective titles
 - **Sound Effects** - Interactive knobs, buttons, and fader with audio feedback
@@ -51,7 +52,7 @@ The MPC60, released in 1988, was the first non-linear drum machine with 16-bit s
 
 ## Getting Started
 
-This app runs entirely in your browser. No data leaves your machine.
+This app runs entirely in your browser. Your files and metadata stay on your machine, nothing is sent to me or any server I control. The one exception is **Catalog Mode**: when you search for an album, that search query is sent to the [MusicBrainz API](https://musicbrainz.org/doc/MusicBrainz_API) to fetch album and track data. MusicBrainz is an open-source music database run by a non-profit (MetaBrainz Foundation). No file data, filenames, or personally identifiable info is included in those requests, just the album name you type.
 
 ```bash
 # Clone the repository
@@ -98,4 +99,4 @@ Forks, samples and remixes are welcome :)
 
 ## License
 
-[MIT](LICENSE). Use it for anything, including commercial projects. Fork it, change it, redistribute it—just keep the copyright and permission notice attached to copies (that’s what keeps MIT both permissive and attributable).
+[MIT](LICENSE). Use it for anything, including commercial projects. Fork it, change it, redistribute it, just keep the copyright and permission notice attached to copies (that’s what keeps MIT both permissive and attributable).
