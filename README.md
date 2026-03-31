@@ -55,7 +55,7 @@ This app runs entirely in your browser. No data leaves your machine.
 
 ```bash
 # Clone the repository
-git clone https://github.com/YOUR_USERNAME/mp3-metadata-editor.git
+git clone https://github.com/Aminmiri82/mp3-metadata-editor.git
 cd mp3-metadata-editor
 
 # Install dependencies
