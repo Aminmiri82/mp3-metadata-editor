@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import type { TrackRecord } from '../lib/types';
+import type { DisplayMode, TrackRecord } from '../lib/types';
 import { Waveform } from './Waveform';
 
 type TrackDisplayProps = {
   track: TrackRecord | null;
+  displayMode: DisplayMode;
 };
 
 type BootStage = 'dark' | 'flicker' | 'init' | 'ready' | 'done';
@@ -62,7 +63,7 @@ function AnimatedMeter({ label, baseLevel }: { label: string; baseLevel: number 
   );
 }
 
-export function TrackDisplay({ track }: TrackDisplayProps) {
+export function TrackDisplay({ track, displayMode }: TrackDisplayProps) {
   const [boot, setBoot] = useState<BootStage>(() => (booted ? 'done' : 'dark'));
 
   useEffect(() => {
@@ -147,7 +148,7 @@ export function TrackDisplay({ track }: TrackDisplayProps) {
         }}
       >
         <span className="lcd-label" style={{ fontSize: '0.72rem', letterSpacing: '0.14em' }}>
-          MAIN
+          {displayMode.toUpperCase()}
         </span>
         <span className="lcd-value" style={{ fontSize: '0.72rem', letterSpacing: '0.1em' }}>
           001.01.000

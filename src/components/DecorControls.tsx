@@ -1,6 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { useKnob } from '../lib/useKnob';
 import { sfxClick, sfxSlide } from '../lib/useSfx';
+import type { DisplayMode } from '../lib/types';
 
 /* ── Button / knob definitions ──────────────────────── */
 
@@ -24,19 +25,10 @@ const EDIT_BTNS = [
 
 const MODE_BTNS = [
   { label: 'Main', cls: '' },
+  { label: 'Catalog', cls: 'micro-btn-green' },
   { label: 'Trim', cls: '' },
   { label: 'Program', cls: '' },
-  { label: 'Song', cls: '' },
   { label: 'Step Edit', cls: '' },
-] as const;
-
-const FEATURE_BTNS = [
-  { label: 'Full Level', cls: '' },
-  { label: '16 Levels', cls: '' },
-  { label: 'Note Repeat', cls: '' },
-  { label: 'Tap Tempo', cls: '' },
-  { label: 'Timing Correct', cls: '' },
-  { label: 'Shift', cls: 'micro-btn-shift' },
 ] as const;
 
 /* ── Labeled knob component ─────────────────────────── */
@@ -79,15 +71,45 @@ function LabeledBtn({
   );
 }
 
+/* ── D-Pad navigation ───────────────────────────────── */
+function DPad() {
+  const flash = () => sfxClick();
+
+  return (
+    <div className="dpad">
+      <button type="button" className="dpad-btn dpad-up" onMouseDown={flash}>
+        <span className="dpad-arrow dpad-arrow-up" />
+      </button>
+      <button type="button" className="dpad-btn dpad-left" onMouseDown={flash}>
+        <span className="dpad-arrow dpad-arrow-left" />
+      </button>
+      <button type="button" className="dpad-ok" onMouseDown={flash}>
+        OK
+      </button>
+      <button type="button" className="dpad-btn dpad-right" onMouseDown={flash}>
+        <span className="dpad-arrow dpad-arrow-right" />
+      </button>
+      <button type="button" className="dpad-btn dpad-down" onMouseDown={flash}>
+        <span className="dpad-arrow dpad-arrow-down" />
+      </button>
+    </div>
+  );
+}
+
+/* ── Props ──────────────────────────────────────────── */
+type DecorControlsProps = {
+  displayMode: DisplayMode;
+  onDisplayModeChange: (mode: DisplayMode) => void;
+};
+
 /* ── Main component ─────────────────────────────────── */
 
-export function DecorControls() {
+export function DecorControls({ displayMode, onDisplayModeChange }: DecorControlsProps) {
   const [faderPos, setFaderPos] = useState(35);
   const [activeTransport, setActiveTransport] = useState<string | null>(null);
   const [pressedFn, setPressedFn] = useState<string | null>(null);
   const [pressedEdit, setPressedEdit] = useState<string | null>(null);
   const [activeMode, setActiveMode] = useState('Main');
-  const [activeFeatures, setActiveFeatures] = useState<Set<string>>(new Set());
 
   const faderRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
@@ -141,14 +163,14 @@ export function DecorControls() {
     setTimeout(() => setPressedEdit(null), 120);
   };
 
-  const toggleFeature = (label: string) => {
+  const handleModePress = (label: string) => {
     sfxClick();
-    setActiveFeatures((prev) => {
-      const next = new Set(prev);
-      if (next.has(label)) next.delete(label);
-      else next.add(label);
-      return next;
-    });
+    setActiveMode(label);
+    if (label === 'Catalog') {
+      onDisplayModeChange('catalog');
+    } else {
+      onDisplayModeChange('main');
+    }
   };
 
   return (
@@ -178,32 +200,40 @@ export function DecorControls() {
             <LabeledBtn
               key={btn.label}
               label={btn.label}
+              cls={btn.cls}
               active={activeMode === btn.label}
-              onPress={() => { sfxClick(); setActiveMode(btn.label); }}
+              onPress={() => handleModePress(btn.label)}
             />
           ))}
         </div>
       </div>
 
-      {/* ── Row 3: Transport + edit buttons ────────── */}
+      {/* ── Row 3: Transport + D-Pad + edit buttons ─── */}
       <div className="flex items-center gap-2">
-        {TRANSPORT.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            className={`transport-btn ${t.cls} ${activeTransport === t.id ? 'transport-active' : ''}`}
-            onClick={() => handleTransport(t.id)}
-          >
-            {'led' in t && t.led && (
-              <span
-                className={`led ${activeTransport === 'rec' ? 'led-red led-blink' : 'led-red'}`}
-                style={{ width: '5px', height: '5px' }}
-              />
-            )}
-            {t.label}
-          </button>
-        ))}
-        <div className="flex gap-1 ml-auto">
+        <div className="flex items-center gap-1">
+          {TRANSPORT.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              className={`transport-btn ${t.cls} ${activeTransport === t.id ? 'transport-active' : ''}`}
+              onClick={() => handleTransport(t.id)}
+            >
+              {'led' in t && t.led && (
+                <span
+                  className={`led ${activeTransport === 'rec' ? 'led-red led-blink' : 'led-red'}`}
+                  style={{ width: '5px', height: '5px' }}
+                />
+              )}
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex-1 flex justify-center">
+          <DPad />
+        </div>
+
+        <div className="flex gap-1">
           {EDIT_BTNS.map((btn) => (
             <LabeledBtn
               key={btn.label}
@@ -216,7 +246,7 @@ export function DecorControls() {
         </div>
       </div>
 
-      {/* ── Row 4: Fader + feature buttons ───────────── */}
+      {/* ── Row 4: Fader ─────────────────────────────── */}
       <div className="flex items-center gap-2">
         <span className="faceplate-label" style={{ fontSize: '0.42rem', flexShrink: 0 }}>
           Rec Vol
@@ -233,17 +263,6 @@ export function DecorControls() {
             className="fader-thumb"
             style={{ left: `calc(${faderPos}% - 12px)` }}
           />
-        </div>
-        <div className="flex items-center gap-1 flex-wrap">
-          {FEATURE_BTNS.map((btn) => (
-            <LabeledBtn
-              key={btn.label}
-              label={btn.label}
-              cls={btn.cls}
-              active={activeFeatures.has(btn.label)}
-              onPress={() => toggleFeature(btn.label)}
-            />
-          ))}
         </div>
       </div>
     </>

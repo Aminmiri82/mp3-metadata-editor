@@ -1,3 +1,5 @@
+export type DisplayMode = 'main' | 'catalog';
+
 export type ArtworkValue = {
   mimeType: string;
   data: Uint8Array;

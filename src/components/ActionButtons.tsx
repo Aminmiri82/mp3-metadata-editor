@@ -1,5 +1,7 @@
 import { sfxClick } from '../lib/useSfx';
 
+const FEATURE_BTNS = ['Full Level', '16 Levels', 'Note Repeat'] as const;
+
 type ActionButtonsProps = {
   hasTrack: boolean;
   isExporting: boolean;
@@ -41,6 +43,19 @@ export function ActionButtons({
         <span className={`led ${hasTrack && !isExporting ? 'led-green' : 'led-dim'}`} />
         {isExporting ? 'Building Zip…' : 'Export Zip'}
       </button>
+
+      <div className="flex items-center gap-1 ml-auto">
+        {FEATURE_BTNS.map((label) => (
+          <button
+            key={label}
+            type="button"
+            className="decor-labeled-btn"
+            onMouseDown={sfxClick}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

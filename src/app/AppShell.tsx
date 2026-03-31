@@ -11,9 +11,12 @@ import { TrackList } from '../components/TrackList';
 import { EMPTY_EDITABLE_FIELDS } from '../lib/metadata';
 import { useTrackStore } from '../lib/useTrackStore';
 import { useKnob } from '../lib/useKnob';
+import { useState } from 'react';
+import type { DisplayMode } from '../lib/types';
 
 export function AppShell() {
   const brandKnob = useKnob(0);
+  const [displayMode, setDisplayMode] = useState<DisplayMode>('main');
   const {
     clearDefaultCover,
     defaultCoverName,
@@ -47,7 +50,7 @@ export function AppShell() {
       <div className="panel flex flex-col" style={{ padding: '12px 14px', overflowX: 'hidden', overflowY: 'auto', minHeight: 0, gap: '10px' }}>
         <BrandHeader knobAngle={brandKnob.angle} onKnobMouseDown={brandKnob.onMouseDown} />
         <LcdStatus isParsing={isParsing} trackCount={tracks.length} />
-        <DecorControls />
+        <DecorControls displayMode={displayMode} onDisplayModeChange={setDisplayMode} />
         <ActionButtons
           hasTrack={tracks.length > 0}
           isExporting={isExporting}
@@ -56,7 +59,7 @@ export function AppShell() {
         />
       </div>
 
-      <TrackDisplay track={selectedTrack} />
+      <TrackDisplay track={selectedTrack} displayMode={displayMode} />
 
       <div className="section-panel flex flex-col" style={{ padding: '14px', overflow: 'hidden', minHeight: 0 }}>
         {notices.length > 0 && (

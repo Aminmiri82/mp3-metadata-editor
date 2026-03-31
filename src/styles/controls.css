@@ -235,6 +235,121 @@
   color: #c4a44a;
 }
 
+/* ── D-Pad navigation cluster ────────────────────── */
+.dpad {
+  display: grid;
+  grid-template-columns: 22px 22px 22px;
+  grid-template-rows: 22px 22px 22px;
+  gap: 2px;
+  flex-shrink: 0;
+  margin: 0 auto;
+  padding: 7px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #1a1a1e 60%, #121216 100%);
+  border: 1.5px solid #0e0e12;
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.7),
+    0 1px 0 rgba(255, 255, 255, 0.03),
+    0 3px 8px rgba(0, 0, 0, 0.6);
+}
+
+.dpad-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #32323a 0%, #26262c 100%);
+  border: 1px solid #1a1a1e;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+    0 1px 2px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  transition: transform 50ms ease, box-shadow 50ms ease;
+  user-select: none;
+}
+
+.dpad-btn:active {
+  transform: scale(0.90);
+  box-shadow:
+    inset 0 2px 3px rgba(0, 0, 0, 0.6),
+    0 0 0 rgba(0, 0, 0, 0);
+  background: linear-gradient(180deg, #28282e 0%, #1e1e24 100%);
+}
+
+.dpad-up    { grid-column: 2; grid-row: 1; }
+.dpad-left  { grid-column: 1; grid-row: 2; }
+.dpad-right { grid-column: 3; grid-row: 2; }
+.dpad-down  { grid-column: 2; grid-row: 3; }
+
+.dpad-ok {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 40% 38%, rgba(255,255,255,0.06), transparent 60%),
+    linear-gradient(180deg, #38383e 0%, #28282e 100%);
+  border: 1px solid #1a1a1e;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+    0 1px 3px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  transition: transform 50ms ease, box-shadow 50ms ease;
+  user-select: none;
+  font-family: var(--font-mono);
+  font-size: 0.3rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6a6a72;
+  line-height: 1;
+}
+
+.dpad-ok:active {
+  transform: scale(0.88);
+  box-shadow:
+    inset 0 2px 3px rgba(0, 0, 0, 0.7),
+    0 0 0 rgba(0, 0, 0, 0);
+  background: linear-gradient(180deg, #2e2e34 0%, #1e1e24 100%);
+  color: #9a9aa0;
+}
+
+.dpad-arrow {
+  display: block;
+  width: 0;
+  height: 0;
+  border-style: solid;
+}
+
+.dpad-arrow-up {
+  border-width: 0 4.5px 5.5px 4.5px;
+  border-color: transparent transparent #5a5a64 transparent;
+}
+
+.dpad-arrow-down {
+  border-width: 5.5px 4.5px 0 4.5px;
+  border-color: #5a5a64 transparent transparent transparent;
+}
+
+.dpad-arrow-left {
+  border-width: 4.5px 5.5px 4.5px 0;
+  border-color: transparent #5a5a64 transparent transparent;
+}
+
+.dpad-arrow-right {
+  border-width: 4.5px 0 4.5px 5.5px;
+  border-color: transparent transparent transparent #5a5a64;
+}
+
+.dpad-btn:active .dpad-arrow-up    { border-bottom-color: #8a8a94; }
+.dpad-btn:active .dpad-arrow-down  { border-top-color: #8a8a94; }
+.dpad-btn:active .dpad-arrow-left  { border-right-color: #8a8a94; }
+.dpad-btn:active .dpad-arrow-right { border-left-color: #8a8a94; }
+
 /* ── Function keys (F1–F6 style) ─────────────────── */
 .fn-key {
   flex: 1;
@@ -340,7 +455,8 @@
 
 /* ── Interactive horizontal fader ─────────────────── */
 .fader-track {
-  flex: 1;
+  width: 50%;
+  flex-shrink: 1;
   height: 16px;
   border-radius: 8px;
   background: #141418;
@@ -369,11 +485,52 @@
     0 0 4px rgba(0, 0, 0, 0.5);
   cursor: grab;
   transition: background 80ms ease;
+  background-image:
+    linear-gradient(180deg, #6a6a72 0%, #4a4a52 50%, #3a3a42 100%),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 2px,
+      rgba(255, 255, 255, 0.07) 2px,
+      rgba(255, 255, 255, 0.07) 3px
+    );
+  background-blend-mode: normal, overlay;
+}
+
+.fader-thumb::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 5px;
+  right: 5px;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0px,
+    transparent 2px,
+    rgba(0, 0, 0, 0.2) 2px,
+    rgba(0, 0, 0, 0.2) 3px,
+    transparent 3px,
+    transparent 4px
+  );
+  border-radius: 1px;
+  pointer-events: none;
 }
 
 .fader-thumb:active {
   cursor: grabbing;
-  background: linear-gradient(180deg, #7a7a82 0%, #5a5a62 50%, #4a4a52 100%);
+  background:
+    linear-gradient(180deg, #7a7a82 0%, #5a5a62 50%, #4a4a52 100%);
+  background-image:
+    linear-gradient(180deg, #7a7a82 0%, #5a5a62 50%, #4a4a52 100%),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 2px,
+      rgba(255, 255, 255, 0.09) 2px,
+      rgba(255, 255, 255, 0.09) 3px
+    );
+  background-blend-mode: normal, overlay;
 }
 
 /* ── Knob scuff marks ────────────────────────────────
