@@ -91,7 +91,8 @@
 .chassis-sticker {
   position: absolute;
   z-index: 2;
-  pointer-events: none;
+  pointer-events: auto;
+  cursor: pointer;
   font-family: var(--font-mono);
   font-size: 0.4rem;
   font-weight: 700;

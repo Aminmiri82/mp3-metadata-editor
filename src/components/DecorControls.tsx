@@ -1,6 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { useKnob } from '../lib/useKnob';
 import { sfxClick, sfxSlide } from '../lib/useSfx';
+import { useEasterEggs } from '../lib/easterEggs';
 import type { DisplayMode } from '../lib/types';
 
 /* ── Button / knob definitions ──────────────────────── */
@@ -111,6 +112,7 @@ type DecorControlsProps = {
 /* ── Main component ─────────────────────────────────── */
 
 export function DecorControls({ displayMode, onDisplayModeChange, onDpadPress }: DecorControlsProps) {
+  const { reportDpadPress } = useEasterEggs();
   const [faderPos, setFaderPos] = useState(35);
   const [activeTransport, setActiveTransport] = useState<string | null>(null);
   const [pressedFn, setPressedFn] = useState<string | null>(null);
@@ -236,7 +238,10 @@ export function DecorControls({ displayMode, onDisplayModeChange, onDpadPress }:
         </div>
 
         <div className="flex-1 flex justify-center">
-          <DPad onPress={onDpadPress} />
+          <DPad onPress={(dir) => {
+            onDpadPress?.(dir);
+            reportDpadPress(dir);
+          }} />
         </div>
 
         <div className="flex gap-1">

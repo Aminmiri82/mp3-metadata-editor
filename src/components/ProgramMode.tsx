@@ -1,4 +1,5 @@
 import type { EditableTagFields, TrackOverrides } from '../lib/types';
+import { useEasterEggs, warmLedStyle } from '../lib/easterEggs';
 import { CoverArtPicker } from './CoverArtPicker';
 
 export type ProgramModeProps = {
@@ -57,6 +58,26 @@ export function ProgramMode({
       </div>
     );
   }
+
+  const { fieldLedOverrides } = useEasterEggs();
+
+  const getLedProps = (index: number, normalLit: boolean) => {
+    const override = fieldLedOverrides?.get(index);
+    if (override) {
+      return {
+        className: 'led',
+        style: {
+          marginTop: '7px' as const,
+          flexShrink: 0 as const,
+          ...warmLedStyle(override),
+        },
+      };
+    }
+    return {
+      className: `led ${normalLit ? 'led-cyan' : 'led-dim'}`,
+      style: { marginTop: '7px' as const, flexShrink: 0 as const },
+    };
+  };
 
   const hasOverride = (key: keyof EditableTagFields) =>
     Object.prototype.hasOwnProperty.call(overrides, key);
@@ -147,16 +168,14 @@ export function ProgramMode({
         </div>
       </div>
 
-      {PROGRAM_FIELDS.map((field) => {
+      {PROGRAM_FIELDS.map((field, i) => {
         const value = effective[field.key] as string;
         const lit = value.trim().length > 0;
+        const ledIndex = i; // 0=artist, 1=album, 2=albumArtist, 3=genre, 4=comment
 
         return (
           <div key={field.key} className="flex items-start gap-2">
-            <span
-              className={`led ${lit ? 'led-cyan' : 'led-dim'}`}
-              style={{ marginTop: '7px', flexShrink: 0 }}
-            />
+            <span {...getLedProps(ledIndex, lit)} />
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between" style={{ marginBottom: '1px' }}>
                 <label htmlFor={`prog-${field.key}`} className="faceplate-label">

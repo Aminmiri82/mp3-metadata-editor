@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { TrackCard } from './TrackCard';
+import { EasterEggProvider } from '../lib/easterEggs';
 import { buildTrackRecord, createOriginalMetadata } from '../lib/metadata';
 
 function makeTrack() {
@@ -17,12 +18,14 @@ describe('TrackCard', () => {
     const user = userEvent.setup();
     const onSelect = vi.fn();
     render(
-      <TrackCard
-        track={makeTrack()}
-        index={0}
-        isSelected={false}
-        onSelect={onSelect}
-      />
+      <EasterEggProvider>
+        <TrackCard
+          track={makeTrack()}
+          index={0}
+          isSelected={false}
+          onSelect={onSelect}
+        />
+      </EasterEggProvider>
     );
 
     await user.click(screen.getByRole('button'));
@@ -33,12 +36,14 @@ describe('TrackCard', () => {
     const track = makeTrack();
     track.effective.title = 'My Track';
     render(
-      <TrackCard
-        track={track}
-        index={0}
-        isSelected={false}
-        onSelect={vi.fn()}
-      />
+      <EasterEggProvider>
+        <TrackCard
+          track={track}
+          index={0}
+          isSelected={false}
+          onSelect={vi.fn()}
+        />
+      </EasterEggProvider>
     );
 
     expect(screen.getByText('My Track')).toBeInTheDocument();

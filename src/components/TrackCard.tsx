@@ -1,5 +1,6 @@
 import type { TrackRecord } from '../lib/types';
 import { sfxPadTap } from '../lib/useSfx';
+import { useEasterEggs, warmLedStyle } from '../lib/easterEggs';
 
 type TrackCardProps = {
   track: TrackRecord;
@@ -9,6 +10,8 @@ type TrackCardProps = {
 };
 
 export function TrackCard({ track, index, isSelected, onSelect }: TrackCardProps) {
+  const { padLedOverrides } = useEasterEggs();
+  const padOverride = padLedOverrides?.get(index);
   const hasWarning = track.status.parseWarning;
   const hasError = !!track.status.exportError;
 
@@ -33,7 +36,12 @@ export function TrackCard({ track, index, isSelected, onSelect }: TrackCardProps
 
       {/* Status LED */}
       <span style={{ position: 'absolute', top: '7px', right: '8px' }}>
-        {hasError ? (
+        {padOverride ? (
+          <span
+            className="led"
+            style={warmLedStyle(padOverride)}
+          />
+        ) : hasError ? (
           <span className="led led-red" />
         ) : hasWarning ? (
           <span className="led led-amber" />

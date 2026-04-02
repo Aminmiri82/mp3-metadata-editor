@@ -11,6 +11,8 @@ import { TrackList } from '../components/TrackList';
 import { EMPTY_EDITABLE_FIELDS } from '../lib/metadata';
 import { useTrackStore } from '../lib/useTrackStore';
 import { useKnob } from '../lib/useKnob';
+import { DustOverlay } from '../components/DustOverlay';
+import { EasterEggProvider } from '../lib/easterEggs';
 import { useCallback, useRef, useState } from 'react';
 import type { BatchDefaults, CatalogTerminalHandle, DisplayMode } from '../lib/types';
 
@@ -56,7 +58,9 @@ export function AppShell() {
 
   return (
     <div className="mpc-chassis">
+      <EasterEggProvider>
       <ChassisScrews />
+      <DustOverlay />
       <ChassisSticker
         text="RIP J DILLA"
         style={{ bottom: '14px', left: '24px', transform: 'rotate(1.8deg)' }}
@@ -126,6 +130,7 @@ export function AppShell() {
         onDefaultCoverChange={handleDefaultCoverChange}
         onClearDefaultCover={clearDefaultCover}
       />
+      </EasterEggProvider>
     </div>
   );
 }

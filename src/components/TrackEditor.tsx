@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { MasterMode, type MasterModeProps } from './MasterMode';
 import { ProgramMode, type ProgramModeProps } from './ProgramMode';
 import { sfxClick } from '../lib/useSfx';
+import { useEasterEggs } from '../lib/easterEggs';
 type TrackEditorProps = ProgramModeProps & MasterModeProps;
 
 export function TrackEditor({
@@ -21,6 +22,15 @@ export function TrackEditor({
   onClearDefaultCover,
 }: TrackEditorProps) {
   const [mode, setMode] = useState<'program' | 'master'>('program');
+  const { setProgramModeActive, setHasSelectedTrack } = useEasterEggs();
+
+  useEffect(() => {
+    setProgramModeActive(mode === 'program');
+  }, [mode, setProgramModeActive]);
+
+  useEffect(() => {
+    setHasSelectedTrack(hasTrack);
+  }, [hasTrack, setHasSelectedTrack]);
 
   return (
     <div className="editor-panel flex flex-col gap-2 overflow-hidden" style={{ padding: '10px 14px 12px', minHeight: 0 }}>
