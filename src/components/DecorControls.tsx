@@ -28,7 +28,7 @@ const MODE_BTNS = [
   { label: 'Catalog', cls: 'micro-btn-green' },
   { label: 'Trim', cls: '' },
   { label: 'Program', cls: '' },
-  { label: 'Step Edit', cls: '' },
+  { label: 'Song', cls: 'micro-btn-shift' },
 ] as const;
 
 /* ── Labeled knob component ─────────────────────────── */
@@ -106,11 +106,12 @@ type DecorControlsProps = {
   displayMode: DisplayMode;
   onDisplayModeChange: (mode: DisplayMode) => void;
   onDpadPress?: (direction: DpadDirection) => void;
+  onTransport?: (action: 'rec' | 'stop' | 'play') => void;
 };
 
 /* ── Main component ─────────────────────────────────── */
 
-export function DecorControls({ displayMode, onDisplayModeChange, onDpadPress }: DecorControlsProps) {
+export function DecorControls({ displayMode, onDisplayModeChange, onDpadPress, onTransport }: DecorControlsProps) {
   const [faderPos, setFaderPos] = useState(35);
   const [activeTransport, setActiveTransport] = useState<string | null>(null);
   const [pressedFn, setPressedFn] = useState<string | null>(null);
@@ -155,6 +156,9 @@ export function DecorControls({ displayMode, onDisplayModeChange, onDpadPress }:
     } else {
       setActiveTransport((prev) => (prev === id ? null : id));
     }
+    if (onTransport && (id === 'rec' || id === 'stop' || id === 'play')) {
+      onTransport(id as 'rec' | 'stop' | 'play');
+    }
   };
 
   const flashFn = (key: string) => {
@@ -174,6 +178,8 @@ export function DecorControls({ displayMode, onDisplayModeChange, onDpadPress }:
     setActiveMode(label);
     if (label === 'Catalog') {
       onDisplayModeChange('catalog');
+    } else if (label === 'Song') {
+      onDisplayModeChange('performance');
     } else {
       onDisplayModeChange('main');
     }

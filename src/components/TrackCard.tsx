@@ -6,9 +6,12 @@ type TrackCardProps = {
   index: number;
   isSelected: boolean;
   onSelect: () => void;
+  isPerformanceMode?: boolean;
+  isPadPlaying?: boolean;
+  onPadTrigger?: () => void;
 };
 
-export function TrackCard({ track, index, isSelected, onSelect }: TrackCardProps) {
+export function TrackCard({ track, index, isSelected, onSelect, isPerformanceMode, isPadPlaying, onPadTrigger }: TrackCardProps) {
   const hasWarning = track.status.parseWarning;
   const hasError = !!track.status.exportError;
 
@@ -17,6 +20,7 @@ export function TrackCard({ track, index, isSelected, onSelect }: TrackCardProps
     isSelected ? 'mpc-pad-active' : '',
     !isSelected && hasError ? 'mpc-pad-error' : '',
     !isSelected && hasWarning && !hasError ? 'mpc-pad-warning' : '',
+    isPadPlaying ? 'mpc-pad-playing' : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -28,12 +32,20 @@ export function TrackCard({ track, index, isSelected, onSelect }: TrackCardProps
   const coverArt = track.effective.coverArt;
 
   return (
-    <button type="button" className={padClass} onClick={() => { sfxPadTap(); onSelect(); }}>
+    <button type="button" className={padClass} onClick={() => {
+      sfxPadTap();
+      if (isPerformanceMode && onPadTrigger) {
+        onPadTrigger();
+      }
+      onSelect();
+    }}>
       <span className="pad-number">{String(index + 1).padStart(2, '0')}</span>
 
       {/* Status LED */}
       <span style={{ position: 'absolute', top: '7px', right: '8px' }}>
-        {hasError ? (
+        {isPadPlaying ? (
+          <span className="led led-green led-blink" />
+        ) : hasError ? (
           <span className="led led-red" />
         ) : hasWarning ? (
           <span className="led led-amber" />
@@ -43,6 +55,10 @@ export function TrackCard({ track, index, isSelected, onSelect }: TrackCardProps
           <span className="led led-dim" />
         )}
       </span>
+
+      {isPerformanceMode && (
+        <span className="perf-pad-hint">▶ PLAY</span>
+      )}
 
       {/* Album art with dial ring */}
       <div className="dial-ring" style={{ marginTop: '-4px' }}>

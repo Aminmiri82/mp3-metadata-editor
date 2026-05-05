@@ -11,13 +11,16 @@ import { TrackList } from '../components/TrackList';
 import { EMPTY_EDITABLE_FIELDS } from '../lib/metadata';
 import { useTrackStore } from '../lib/useTrackStore';
 import { useKnob } from '../lib/useKnob';
-import { useCallback, useRef, useState } from 'react';
+import { useAudioEngine } from '../lib/useAudioEngine';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import type { BatchDefaults, CatalogTerminalHandle, DisplayMode } from '../lib/types';
 
 export function AppShell() {
   const brandKnob = useKnob(0);
   const [displayMode, setDisplayMode] = useState<DisplayMode>('main');
   const catalogRef = useRef<CatalogTerminalHandle>(null);
+  const { engine, playbackState, isRecording, currentTime, duration } = useAudioEngine();
+  const [playingPadIds, setPlayingPadIds] = useState<Set<string>>(new Set());
   const {
     clearDefaultCover,
     defaultCoverName,
@@ -54,6 +57,58 @@ export function AppShell() {
     setDisplayMode('main');
   }, []);
 
+  const isPerformanceMode = displayMode === 'performance';
+
+  const handleTransport = useCallback(
+    (action: 'rec' | 'stop' | 'play') => {
+      if (!isPerformanceMode) return;
+      switch (action) {
+        case 'play':
+          if (playbackState === 'playing') {
+            engine.pause();
+          } else {
+            engine.play();
+          }
+          break;
+        case 'stop':
+          engine.stopMain();
+          if (isRecording) engine.stopRecording();
+          break;
+        case 'rec':
+          if (isRecording) {
+            engine.stopRecording();
+          } else {
+            engine.startRecording();
+          }
+          break;
+      }
+    },
+    [engine, playbackState, isRecording, isPerformanceMode],
+  );
+
+  const handlePadTrigger = useCallback(
+    (trackId: string) => {
+      if (!isPerformanceMode) return;
+      const track = tracks.find((t) => t.id === trackId);
+      if (!track) return;
+      engine.triggerPad(trackId, track.file);
+      setPlayingPadIds((prev) => new Set(prev).add(trackId));
+      setTimeout(() => {
+        setPlayingPadIds((prev) => {
+          if (!engine.isPadPlaying(trackId)) {
+            const next = new Set(prev);
+            next.delete(trackId);
+            return next;
+          }
+          return prev;
+        });
+      }, 500);
+    },
+    [engine, tracks, isPerformanceMode],
+  );
+
+  const playingPadIdsSet = useMemo(() => playingPadIds, [playingPadIds]);
+
   return (
     <div className="mpc-chassis">
       <ChassisScrews />
@@ -69,6 +124,7 @@ export function AppShell() {
           displayMode={displayMode}
           onDisplayModeChange={setDisplayMode}
           onDpadPress={(dir) => catalogRef.current?.handleDpad(dir)}
+          onTransport={handleTransport}
         />
         <ActionButtons
           hasTrack={tracks.length > 0}
@@ -85,6 +141,11 @@ export function AppShell() {
         onCatalogApply={handleCatalogApply}
         onCatalogExit={handleCatalogExit}
         catalogRef={catalogRef}
+        engine={engine}
+        playbackState={playbackState}
+        isRecording={isRecording}
+        currentTime={currentTime}
+        duration={duration}
       />
 
       <div className="section-panel flex flex-col" style={{ padding: '14px', overflow: 'hidden', minHeight: 0 }}>
@@ -101,6 +162,9 @@ export function AppShell() {
           onSelectTrack={handleSelectTrack}
           onDropFiles={handleDropFiles}
           isDropDisabled={isParsing || isExporting}
+          isPerformanceMode={isPerformanceMode}
+          playingPadIds={playingPadIdsSet}
+          onPadTrigger={handlePadTrigger}
         />
       </div>
 
