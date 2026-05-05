@@ -11,6 +11,9 @@ type TrackListProps = {
   onSelectTrack: (trackId: string) => void;
   onDropFiles: (files: File[]) => void;
   isDropDisabled: boolean;
+  isPerformanceMode?: boolean;
+  playingPadIds?: Set<string>;
+  onPadTrigger?: (trackId: string) => void;
 };
 
 export function TrackList({
@@ -19,6 +22,9 @@ export function TrackList({
   onSelectTrack,
   onDropFiles,
   isDropDisabled,
+  isPerformanceMode,
+  playingPadIds,
+  onPadTrigger,
 }: TrackListProps) {
   const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
     accept: { 'audio/mpeg': ['.mp3'] },
@@ -41,15 +47,19 @@ export function TrackList({
 
       {/* Bank label */}
       <div className="flex items-center justify-between flex-shrink-0">
-        <p className="faceplate-label" style={{ color: isDragActive ? '#7ab8d4' : undefined }}>
+        <p className="faceplate-label" style={{ color: isDragActive ? '#7ab8d4' : isPerformanceMode ? '#4a8a6a' : undefined }}>
           {isDragActive
             ? '>> Drop to load <<'
+            : isPerformanceMode
+            ? `Song Mode · ${tracks.length} sample${tracks.length !== 1 ? 's' : ''}`
             : hasOverflow
             ? `Bank A · ${tracks.length} tracks`
             : `Bank A · ${tracks.length} / ${PAD_COUNT}`}
         </p>
         <p className="faceplate-label">
-          {hasOverflow ? (
+          {isPerformanceMode ? (
+            <span style={{ color: '#4a8a6a' }}>Tap pad to play</span>
+          ) : hasOverflow ? (
             <span style={{ color: '#c4a44a' }}>scroll ↕</span>
           ) : (
             'Tap pad to edit'
@@ -85,6 +95,9 @@ export function TrackList({
               index={index}
               isSelected={track.id === selectedTrackId}
               onSelect={() => onSelectTrack(track.id)}
+              isPerformanceMode={isPerformanceMode}
+              isPadPlaying={playingPadIds?.has(track.id)}
+              onPadTrigger={() => onPadTrigger?.(track.id)}
             />
           ))}
 

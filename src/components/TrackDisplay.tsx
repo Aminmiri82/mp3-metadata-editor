@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { BatchDefaults, CatalogTerminalHandle, DisplayMode, TrackRecord } from '../lib/types';
+import type { AudioEngine } from '../lib/audioEngine';
 import { Waveform } from './Waveform';
 import { CatalogTerminal } from './CatalogTerminal';
+import { PerformanceDisplay } from './PerformanceDisplay';
 
 type TrackDisplayProps = {
   track: TrackRecord | null;
@@ -10,6 +12,11 @@ type TrackDisplayProps = {
   onCatalogApply: (defaults: Partial<BatchDefaults>, titleMap: Map<string, string>) => void;
   onCatalogExit: () => void;
   catalogRef: React.RefObject<CatalogTerminalHandle | null>;
+  engine?: AudioEngine;
+  playbackState?: 'stopped' | 'playing' | 'paused';
+  isRecording?: boolean;
+  currentTime?: number;
+  duration?: number;
 };
 
 type BootStage = 'dark' | 'flicker' | 'init' | 'ready' | 'done';
@@ -68,7 +75,7 @@ function AnimatedMeter({ label, baseLevel }: { label: string; baseLevel: number 
   );
 }
 
-export function TrackDisplay({ track, tracks, displayMode, onCatalogApply, onCatalogExit, catalogRef }: TrackDisplayProps) {
+export function TrackDisplay({ track, tracks, displayMode, onCatalogApply, onCatalogExit, catalogRef, engine, playbackState, isRecording, currentTime, duration }: TrackDisplayProps) {
   const [boot, setBoot] = useState<BootStage>(() => (booted ? 'done' : 'dark'));
 
   useEffect(() => {
@@ -143,6 +150,20 @@ export function TrackDisplay({ track, tracks, displayMode, onCatalogApply, onCat
           />
         </div>
       </div>
+    );
+  }
+
+  if (displayMode === 'performance' && engine) {
+    return (
+      <PerformanceDisplay
+        track={track}
+        tracks={tracks}
+        engine={engine}
+        playbackState={playbackState ?? 'stopped'}
+        isRecording={isRecording ?? false}
+        currentTime={currentTime ?? 0}
+        duration={duration ?? 0}
+      />
     );
   }
 

@@ -1,4 +1,4 @@
-export type DisplayMode = 'main' | 'catalog';
+export type DisplayMode = 'main' | 'catalog' | 'performance';
 
 export type ArtworkValue = {
   mimeType: string;
