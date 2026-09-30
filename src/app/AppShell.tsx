@@ -13,8 +13,99 @@ import { useTrackStore } from '../lib/useTrackStore';
 import { useKnob } from '../lib/useKnob';
 import { DustOverlay } from '../components/DustOverlay';
 import { EasterEggProvider } from '../lib/easterEggs';
-import { useCallback, useRef, useState } from 'react';
-import type { BatchDefaults, CatalogTerminalHandle, DisplayMode } from '../lib/types';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { useSelectedTrackId } from '../lib/trackSelection';
+import type { BatchDefaults, CatalogTerminalHandle, DisplayMode, TrackRecord } from '../lib/types';
+
+type SelectedTrackPanelProps = {
+  tracks: TrackRecord[];
+  displayMode: DisplayMode;
+  onCatalogApply: (defaults: Partial<BatchDefaults>, titleMap: Map<string, string>) => void;
+  onCatalogExit: () => void;
+  catalogRef: React.RefObject<CatalogTerminalHandle | null>;
+};
+
+function SelectedTrackDisplayPanel({
+  tracks,
+  displayMode,
+  onCatalogApply,
+  onCatalogExit,
+  catalogRef,
+}: SelectedTrackPanelProps) {
+  const selectedTrackId = useSelectedTrackId();
+  const selectedTrack = useMemo(
+    () => tracks.find((track) => track.id === selectedTrackId) ?? null,
+    [selectedTrackId, tracks],
+  );
+
+  return (
+    <TrackDisplay
+      track={selectedTrack}
+      tracks={tracks}
+      displayMode={displayMode}
+      onCatalogApply={onCatalogApply}
+      onCatalogExit={onCatalogExit}
+      catalogRef={catalogRef}
+    />
+  );
+}
+
+type SelectedTrackEditorPanelProps = {
+  tracks: TrackRecord[];
+  defaults: ReturnType<typeof useTrackStore>['defaults'];
+  defaultCoverName: string;
+  clearDefaultCover: () => void;
+  handleClearTrackField: ReturnType<typeof useTrackStore>['handleClearTrackField'];
+  handleTrackCoverChange: ReturnType<typeof useTrackStore>['handleTrackCoverChange'];
+  handleTrackTextChange: ReturnType<typeof useTrackStore>['handleTrackTextChange'];
+  handleResetTrack: ReturnType<typeof useTrackStore>['handleResetTrack'];
+  handleDefaultTextChange: ReturnType<typeof useTrackStore>['handleDefaultTextChange'];
+  handleDefaultCoverChange: ReturnType<typeof useTrackStore>['handleDefaultCoverChange'];
+};
+
+function SelectedTrackEditorPanel({
+  tracks,
+  defaults,
+  defaultCoverName,
+  clearDefaultCover,
+  handleClearTrackField,
+  handleTrackCoverChange,
+  handleTrackTextChange,
+  handleResetTrack,
+  handleDefaultTextChange,
+  handleDefaultCoverChange,
+}: SelectedTrackEditorPanelProps) {
+  const selectedTrackId = useSelectedTrackId();
+  const selectedTrack = useMemo(
+    () => tracks.find((track) => track.id === selectedTrackId) ?? null,
+    [selectedTrackId, tracks],
+  );
+
+  return (
+    <TrackEditor
+      hasTrack={selectedTrack !== null}
+      trackTitle={
+        selectedTrack?.effective.title ||
+        selectedTrack?.original.fileName.replace(/\.mp3$/i, '') ||
+        ''
+      }
+      fileName={selectedTrack?.original.fileName ?? ''}
+      effective={selectedTrack?.effective ?? EMPTY_EDITABLE_FIELDS}
+      overrides={selectedTrack?.overrides ?? {}}
+      onTextChange={(key, value) =>
+        selectedTrack && handleTrackTextChange(selectedTrack.id, key, value)
+      }
+      onClearField={(key) => selectedTrack && handleClearTrackField(selectedTrack.id, key)}
+      onCoverChange={(file) => selectedTrack && handleTrackCoverChange(selectedTrack.id, file)}
+      onResetTrack={() => selectedTrack && handleResetTrack(selectedTrack.id)}
+      defaults={defaults}
+      coverName={defaultCoverName}
+      onDefaultTextChange={handleDefaultTextChange}
+      onDefaultCoverChange={handleDefaultCoverChange}
+      onClearDefaultCover={clearDefaultCover}
+    />
+  );
+}
 
 export function AppShell() {
   const brandKnob = useKnob(0);
@@ -39,8 +130,6 @@ export function AppShell() {
     isExporting,
     isParsing,
     notices,
-    selectedTrack,
-    selectedTrackId,
     tracks,
   } = useTrackStore();
 
@@ -54,6 +143,10 @@ export function AppShell() {
 
   const handleCatalogExit = useCallback(() => {
     setDisplayMode('main');
+  }, []);
+
+  const handleCatalogDpad = useCallback((dir: 'up' | 'down' | 'left' | 'right' | 'ok') => {
+    catalogRef.current?.handleDpad(dir);
   }, []);
 
   return (
@@ -72,7 +165,7 @@ export function AppShell() {
         <DecorControls
           displayMode={displayMode}
           onDisplayModeChange={setDisplayMode}
-          onDpadPress={(dir) => catalogRef.current?.handleDpad(dir)}
+          onDpadPress={handleCatalogDpad}
         />
         <ActionButtons
           hasTrack={tracks.length > 0}
@@ -82,8 +175,7 @@ export function AppShell() {
         />
       </div>
 
-      <TrackDisplay
-        track={selectedTrack}
+      <SelectedTrackDisplayPanel
         tracks={tracks}
         displayMode={displayMode}
         onCatalogApply={handleCatalogApply}
@@ -101,34 +193,23 @@ export function AppShell() {
         )}
         <TrackList
           tracks={tracks}
-          selectedTrackId={selectedTrackId}
           onSelectTrack={handleSelectTrack}
           onDropFiles={handleDropFiles}
           isDropDisabled={isParsing || isExporting}
         />
       </div>
 
-      <TrackEditor
-        hasTrack={selectedTrack !== null}
-        trackTitle={
-          selectedTrack?.effective.title ||
-          selectedTrack?.original.fileName.replace(/\.mp3$/i, '') ||
-          ''
-        }
-        fileName={selectedTrack?.original.fileName ?? ''}
-        effective={selectedTrack?.effective ?? EMPTY_EDITABLE_FIELDS}
-        overrides={selectedTrack?.overrides ?? {}}
-        onTextChange={(key, value) =>
-          selectedTrack && handleTrackTextChange(selectedTrack.id, key, value)
-        }
-        onClearField={(key) => selectedTrack && handleClearTrackField(selectedTrack.id, key)}
-        onCoverChange={(file) => selectedTrack && handleTrackCoverChange(selectedTrack.id, file)}
-        onResetTrack={() => selectedTrack && handleResetTrack(selectedTrack.id)}
+      <SelectedTrackEditorPanel
+        tracks={tracks}
         defaults={defaults}
-        coverName={defaultCoverName}
-        onDefaultTextChange={handleDefaultTextChange}
-        onDefaultCoverChange={handleDefaultCoverChange}
-        onClearDefaultCover={clearDefaultCover}
+        defaultCoverName={defaultCoverName}
+        clearDefaultCover={clearDefaultCover}
+        handleClearTrackField={handleClearTrackField}
+        handleTrackCoverChange={handleTrackCoverChange}
+        handleTrackTextChange={handleTrackTextChange}
+        handleResetTrack={handleResetTrack}
+        handleDefaultTextChange={handleDefaultTextChange}
+        handleDefaultCoverChange={handleDefaultCoverChange}
       />
       </EasterEggProvider>
     </div>

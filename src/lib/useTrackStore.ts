@@ -1,5 +1,5 @@
 import { saveAs } from 'file-saver';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fileToArtworkValue, revokeArtworkValue } from './artwork';
 import { mapWithConcurrency } from './concurrency';
 import { exportTracksToZip } from './export';
@@ -11,6 +11,7 @@ import {
 } from './metadata';
 import type { BatchDefaults, EditableTagFields, Notice, TrackRecord } from './types';
 import { SUPPORTED_COVER_MIME_TYPES } from './types';
+import { clearSelectedTrack, toggleSelectedTrack } from './trackSelection';
 import { validateExport } from './validation';
 
 function isLikelySafari() {
@@ -25,7 +26,6 @@ export function useTrackStore() {
   const [isParsing, setIsParsing] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [notices, setNotices] = useState<Notice[]>([]);
-  const [selectedTrackId, setSelectedTrackId] = useState<string | null>(null);
   const [defaultCoverName, setDefaultCoverName] = useState('');
   const cleanupRef = useRef<{ defaults: BatchDefaults; tracks: TrackRecord[] }>({
     defaults: {},
@@ -239,7 +239,7 @@ export function useTrackStore() {
     setDefaultCoverName('');
     setTracks([]);
     setNotices([]);
-    setSelectedTrackId(null);
+    clearSelectedTrack();
   }
 
   async function handleExport() {
@@ -287,11 +287,9 @@ export function useTrackStore() {
     }
   }
 
-  function handleSelectTrack(trackId: string) {
-    setSelectedTrackId((current) => (current === trackId ? null : trackId));
-  }
-
-  const selectedTrack = tracks.find((track) => track.id === selectedTrackId) ?? null;
+  const handleSelectTrack = useCallback((trackId: string) => {
+    toggleSelectedTrack(trackId);
+  }, []);
 
   return {
     defaultCoverName,
@@ -312,8 +310,6 @@ export function useTrackStore() {
     isParsing,
     notices,
     pushNotice,
-    selectedTrack,
-    selectedTrackId,
     tracks,
     clearDefaultCover,
   };

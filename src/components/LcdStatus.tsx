@@ -1,9 +1,11 @@
+import { memo } from 'react';
+
 type LcdStatusProps = {
   isParsing: boolean;
   trackCount: number;
 };
 
-export function LcdStatus({ isParsing, trackCount }: LcdStatusProps) {
+function LcdStatusComponent({ isParsing, trackCount }: LcdStatusProps) {
   return (
     <div className="lcd-panel" style={{ padding: '6px 12px' }}>
       <p className="lcd-text" style={{ fontSize: '0.96rem', lineHeight: 1.35 }}>
@@ -16,3 +18,5 @@ export function LcdStatus({ isParsing, trackCount }: LcdStatusProps) {
     </div>
   );
 }
+
+export const LcdStatus = memo(LcdStatusComponent);

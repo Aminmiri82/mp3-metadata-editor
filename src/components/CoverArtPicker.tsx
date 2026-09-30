@@ -32,6 +32,7 @@ export function CoverArtPicker({
         <img
           src={previewUrl}
           alt={alt}
+          decoding="async"
           className="art-vinyl object-cover"
           style={{ width: `${size}px`, height: `${size}px` }}
         />

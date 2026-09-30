@@ -4,6 +4,7 @@ export type ArtworkValue = {
   mimeType: string;
   data: Uint8Array;
   previewUrl: string;
+  uiPreviewUrl: string;
 } | null;
 
 export type EditableTagFields = {

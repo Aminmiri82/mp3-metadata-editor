@@ -1,11 +1,11 @@
-import type { ComponentProps } from 'react';
+import { memo, type ComponentProps } from 'react';
 
 type BrandHeaderProps = {
   knobAngle: number;
   onKnobMouseDown: ComponentProps<'div'>['onMouseDown'];
 };
 
-export function BrandHeader({ knobAngle, onKnobMouseDown }: BrandHeaderProps) {
+function BrandHeaderComponent({ knobAngle, onKnobMouseDown }: BrandHeaderProps) {
   return (
     <div className="flex items-center gap-3">
       <div
@@ -34,3 +34,5 @@ export function BrandHeader({ knobAngle, onKnobMouseDown }: BrandHeaderProps) {
     </div>
   );
 }
+
+export const BrandHeader = memo(BrandHeaderComponent);

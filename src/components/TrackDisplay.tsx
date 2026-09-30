@@ -222,8 +222,9 @@ export function TrackDisplay({ track, tracks, displayMode, onCatalogApply, onCat
           <div style={{ width: '100%', aspectRatio: '1', position: 'relative' }}>
             {effective.coverArt ? (
               <img
-                src={effective.coverArt.previewUrl}
+                src={effective.coverArt.uiPreviewUrl}
                 alt={title}
+                decoding="async"
                 className="art-vinyl object-cover"
                 style={{ width: '100%', height: '100%', display: 'block' }}
               />

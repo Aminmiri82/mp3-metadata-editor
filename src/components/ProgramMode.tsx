@@ -38,6 +38,8 @@ export function ProgramMode({
   onCoverChange,
   onResetTrack,
 }: ProgramModeProps) {
+  const { fieldLedOverrides } = useEasterEggs();
+
   if (!hasTrack) {
     return (
       <div className="flex flex-col items-center justify-center gap-3" style={{ padding: '24px 0' }}>
@@ -58,8 +60,6 @@ export function ProgramMode({
       </div>
     );
   }
-
-  const { fieldLedOverrides } = useEasterEggs();
 
   const getLedProps = (index: number, normalLit: boolean) => {
     const override = fieldLedOverrides?.get(index);
@@ -89,7 +89,7 @@ export function ProgramMode({
           alt="Track cover"
           emptyLabel="No Art"
           onFileChange={onCoverChange}
-          previewUrl={effective.coverArt?.previewUrl ?? null}
+          previewUrl={effective.coverArt?.uiPreviewUrl ?? null}
           title="Click to change cover art"
         />
         <div className="min-w-0 flex-1" style={{ paddingTop: '4px' }}>

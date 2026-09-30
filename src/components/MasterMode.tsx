@@ -37,7 +37,7 @@ export function MasterMode({
           alt="Default cover"
           emptyBackground="#0e0e12"
           onFileChange={onDefaultCoverChange}
-          previewUrl={defaults.coverArt?.previewUrl ?? null}
+          previewUrl={defaults.coverArt?.uiPreviewUrl ?? null}
           title="Click to load default cover"
         />
         <div className="min-w-0 flex-1" style={{ paddingTop: '4px' }}>

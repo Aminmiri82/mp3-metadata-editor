@@ -11,7 +11,7 @@ import type {
   TrackOriginalMetadata,
   TrackRecord
 } from './types';
-import { makeArtworkValue } from './artwork';
+import { makeArtworkValue, prepareArtworkValueForUi } from './artwork';
 
 export const EMPTY_EDITABLE_FIELDS: EditableTagFields = {
   title: '',
@@ -93,7 +93,9 @@ export async function parseTrackMetadata(file: File) {
       skipPostHeaders: true
     });
 
-    return createOriginalMetadata(file, metadata);
+    const original = createOriginalMetadata(file, metadata);
+    await prepareArtworkValueForUi(original.coverArt);
+    return original;
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Could not parse existing tags.';
     return createOriginalMetadata(file, undefined, message);

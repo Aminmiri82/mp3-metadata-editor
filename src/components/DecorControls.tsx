@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect } from 'react';
+import { memo, useState, useRef, useCallback, useEffect } from 'react';
 import { useKnob } from '../lib/useKnob';
 import { sfxClick, sfxSlide } from '../lib/useSfx';
 import { useEasterEggs } from '../lib/easterEggs';
@@ -111,7 +111,7 @@ type DecorControlsProps = {
 
 /* ── Main component ─────────────────────────────────── */
 
-export function DecorControls({ displayMode, onDisplayModeChange, onDpadPress }: DecorControlsProps) {
+function DecorControlsComponent({ displayMode, onDisplayModeChange, onDpadPress }: DecorControlsProps) {
   const { reportDpadPress } = useEasterEggs();
   const [faderPos, setFaderPos] = useState(35);
   const [activeTransport, setActiveTransport] = useState<string | null>(null);
@@ -279,3 +279,5 @@ export function DecorControls({ displayMode, onDisplayModeChange, onDpadPress }:
     </>
   );
 }
+
+export const DecorControls = memo(DecorControlsComponent);

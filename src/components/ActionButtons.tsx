@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { sfxClick } from '../lib/useSfx';
 
 const FEATURE_BTNS = ['Full Level', '16 Levels', 'Note Repeat'] as const;
@@ -9,7 +10,7 @@ type ActionButtonsProps = {
   onExport: () => void;
 };
 
-export function ActionButtons({
+function ActionButtonsComponent({
   hasTrack,
   isExporting,
   onClear,
@@ -59,3 +60,5 @@ export function ActionButtons({
     </div>
   );
 }
+
+export const ActionButtons = memo(ActionButtonsComponent);

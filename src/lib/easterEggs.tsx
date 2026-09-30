@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { DpadDirection } from '../components/DecorControls';
 
@@ -117,17 +117,27 @@ export function EasterEggProvider({ children }: { children: ReactNode }) {
     hasSelectedTrack.current = v;
   }, []);
 
+  const value = useMemo(
+    () => ({
+      fieldLedOverrides,
+      padLedOverrides,
+      reportStickerClick,
+      reportDpadPress,
+      setProgramModeActive: setProgramModeActiveCtx,
+      setHasSelectedTrack: setHasSelectedTrackCtx,
+    }),
+    [
+      fieldLedOverrides,
+      padLedOverrides,
+      reportStickerClick,
+      reportDpadPress,
+      setProgramModeActiveCtx,
+      setHasSelectedTrackCtx,
+    ],
+  );
+
   return (
-    <EasterEggContext.Provider
-      value={{
-        fieldLedOverrides,
-        padLedOverrides,
-        reportStickerClick,
-        reportDpadPress,
-        setProgramModeActive: setProgramModeActiveCtx,
-        setHasSelectedTrack: setHasSelectedTrackCtx,
-      }}
-    >
+    <EasterEggContext.Provider value={value}>
       {children}
     </EasterEggContext.Provider>
   );

@@ -7,7 +7,6 @@ const PAD_COUNT = 16;
 
 type TrackListProps = {
   tracks: TrackRecord[];
-  selectedTrackId: string | null;
   onSelectTrack: (trackId: string) => void;
   onDropFiles: (files: File[]) => void;
   isDropDisabled: boolean;
@@ -15,7 +14,6 @@ type TrackListProps = {
 
 export function TrackList({
   tracks,
-  selectedTrackId,
   onSelectTrack,
   onDropFiles,
   isDropDisabled,
@@ -82,9 +80,9 @@ export function TrackList({
             <TrackCard
               key={track.id}
               track={track}
+              trackId={track.id}
               index={index}
-              isSelected={track.id === selectedTrackId}
-              onSelect={() => onSelectTrack(track.id)}
+              onSelectTrack={onSelectTrack}
             />
           ))}
 

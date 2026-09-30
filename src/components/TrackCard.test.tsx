@@ -21,9 +21,9 @@ describe('TrackCard', () => {
       <EasterEggProvider>
         <TrackCard
           track={makeTrack()}
+          trackId="track-1"
           index={0}
-          isSelected={false}
-          onSelect={onSelect}
+          onSelectTrack={onSelect}
         />
       </EasterEggProvider>
     );
@@ -39,9 +39,9 @@ describe('TrackCard', () => {
       <EasterEggProvider>
         <TrackCard
           track={track}
+          trackId={track.id}
           index={0}
-          isSelected={false}
-          onSelect={vi.fn()}
+          onSelectTrack={vi.fn()}
         />
       </EasterEggProvider>
     );

@@ -1,19 +1,26 @@
+import { memo, useCallback } from 'react';
 import type { TrackRecord } from '../lib/types';
 import { sfxPadTap } from '../lib/useSfx';
 import { useEasterEggs, warmLedStyle } from '../lib/easterEggs';
+import { useIsTrackSelected } from '../lib/trackSelection';
 
 type TrackCardProps = {
   track: TrackRecord;
+  trackId: string;
   index: number;
-  isSelected: boolean;
-  onSelect: () => void;
+  onSelectTrack: (trackId: string) => void;
 };
 
-export function TrackCard({ track, index, isSelected, onSelect }: TrackCardProps) {
+function TrackCardComponent({ track, trackId, index, onSelectTrack }: TrackCardProps) {
   const { padLedOverrides } = useEasterEggs();
+  const isSelected = useIsTrackSelected(trackId);
   const padOverride = padLedOverrides?.get(index);
   const hasWarning = track.status.parseWarning;
   const hasError = !!track.status.exportError;
+  const handleClick = useCallback(() => {
+    sfxPadTap();
+    onSelectTrack(trackId);
+  }, [onSelectTrack, trackId]);
 
   const padClass = [
     'mpc-pad',
@@ -31,7 +38,7 @@ export function TrackCard({ track, index, isSelected, onSelect }: TrackCardProps
   const coverArt = track.effective.coverArt;
 
   return (
-    <button type="button" className={padClass} onClick={() => { sfxPadTap(); onSelect(); }}>
+    <button type="button" className={padClass} onClick={handleClick}>
       <span className="pad-number">{String(index + 1).padStart(2, '0')}</span>
 
       {/* Status LED */}
@@ -56,8 +63,10 @@ export function TrackCard({ track, index, isSelected, onSelect }: TrackCardProps
       <div className="dial-ring" style={{ marginTop: '-4px' }}>
         {coverArt ? (
           <img
-            src={coverArt.previewUrl}
+            src={coverArt.uiPreviewUrl}
             alt=""
+            decoding="async"
+            loading="lazy"
             className="art-vinyl object-cover"
             style={{ width: '48px', height: '48px' }}
           />
@@ -97,3 +106,5 @@ export function TrackCard({ track, index, isSelected, onSelect }: TrackCardProps
     </button>
   );
 }
+
+export const TrackCard = memo(TrackCardComponent);

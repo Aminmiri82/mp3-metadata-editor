@@ -26,7 +26,6 @@
   background-size: 100% 4px;
   pointer-events: none;
   z-index: 1;
-  animation: scanline-scroll 0.8s linear infinite;
 }
 
 .lcd-text {
@@ -79,12 +78,6 @@
   background-size: 100% 4px;
   pointer-events: none;
   z-index: 3;
-  animation: scanline-scroll 0.8s linear infinite;
-}
-
-@keyframes scanline-scroll {
-  from { background-position: 0 0; }
-  to { background-position: 0 4px; }
 }
 
 .lcd-screen::after {
@@ -173,7 +166,6 @@
       rgba(0, 0, 0, 0.06) 3px
     );
   background-size: 100% 4px, 3px 100%;
-  animation: scanline-scroll 0.8s linear infinite;
 }
 
 /* Enhanced phosphor bloom + fingerprint smudge */
